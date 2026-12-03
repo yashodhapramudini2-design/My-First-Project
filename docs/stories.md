@@ -2,11 +2,11 @@
 
 ## Scope and planning notes
 
-These small stories refine the six ranked items in [backlog.md](./backlog.md), using the privacy and component boundaries in [architecture.md](./architecture.md). Each is sized for one owner, one branch, and one pull request. Owners are unassigned for the team to allocate.
+These small stories refine the six ranked items in [backlog.md](./backlog.md), using the privacy and component boundaries in [architecture.md](./architecture.md). Each is sized for the individual developer to handle in its own branch and pull request.
 
-The proposed architecture uses a Django modular monolith, server-rendered pages, and SQLite for local persistence; the team has not yet recorded adoption in [decisions.md](./decisions.md). The stories describe user outcomes and do not depend on adopting that stack.
+The proposed architecture uses a Django modular monolith, server-rendered pages, and SQLite for local persistence; the project owner has not yet approved those choices in [decisions.md](./decisions.md). The stories describe user outcomes and do not depend on adopting that stack.
 
-The child estimates preserve the backlog's proposed total of 26 Fibonacci points. Every High/Medium priority and story-point estimate is provisional pending team approval. All stories are planned; implementation has not started. English text and responsive behavior apply on desktop, tablet, and mobile. AI features, external reminders, and lecturer-specific workflows remain out of scope.
+The story-level estimates preserve the backlog's proposed total of 26 Fibonacci points. Every High/Medium priority and story-point estimate is provisional pending project-owner approval. All stories are planned; implementation has not started. English text and responsive behavior apply on desktop, tablet, and mobile. AI features, external reminders, and lecturer-specific workflows remain out of scope.
 
 ## Ranked stories
 
@@ -18,10 +18,10 @@ The child estimates preserve the backlog's proposed total of 26 Fibonacci points
   1. Given a visitor without an account, when they register and select Student or Lecturer, then an account is created with that role.
   2. Given a successful registration, the user can proceed to sign in.
   3. Student and Lecturer accounts use the same MVP workflows; selecting a role does not grant lecturer-specific features.
-- **Priority:** High (provisional; pending team approval)
-- **Estimated story points:** 3 (provisional; pending team approval)
+- **Priority:** High (provisional; pending project-owner approval)
+- **Estimated story points:** 3 (provisional; pending project-owner approval)
 - **Dependencies:** None.
-- **Owner:** Unassigned; team to allocate.
+- **Owner:** Individual developer.
 
 ### NT-01b — Sign in to a protected workspace
 
@@ -32,10 +32,10 @@ The child estimates preserve the backlog's proposed total of 26 Fibonacci points
   2. Given a signed-out visitor, when they request a private application page, then they are asked to sign in rather than shown private content.
   3. Given two accounts, each signed-in session identifies only its own current user.
   4. After sign-in, the account view displays the Student or Lecturer role saved for that account.
-- **Priority:** High (provisional; pending team approval)
-- **Estimated story points:** 2 (provisional; pending team approval)
+- **Priority:** High (provisional; pending project-owner approval)
+- **Estimated story points:** 2 (provisional; pending project-owner approval)
 - **Dependencies:** NT-01a — Register an account and choose a role.
-- **Owner:** Unassigned; team to allocate.
+- **Owner:** Individual developer.
 
 ### NT-02a — Create and view assignments and daily tasks
 
@@ -46,10 +46,10 @@ The child estimates preserve the backlog's proposed total of 26 Fibonacci points
   2. A task can include a course, due date, optional due time, and description; course and deadline details may be omitted for a daily task.
   3. Given two accounts with different tasks, each account's list shows only its own tasks.
   4. Given a saved task, when the application restarts, then the task is still stored and appears automatically in its owner's list.
-- **Priority:** High (provisional; pending team approval)
-- **Estimated story points:** 3 (provisional; pending team approval)
+- **Priority:** High (provisional; pending project-owner approval)
+- **Estimated story points:** 3 (provisional; pending project-owner approval)
 - **Dependencies:** NT-01b — Sign in to a protected workspace.
-- **Owner:** Unassigned; team to allocate.
+- **Owner:** Individual developer.
 
 ### NT-02b — Edit and delete personal tasks
 
@@ -60,10 +60,10 @@ The child estimates preserve the backlog's proposed total of 26 Fibonacci points
   2. Given a task owned by the signed-in user, when they delete it, then it no longer appears in their list.
   3. Given a task owned by another account, the signed-in user cannot view it through a direct request, edit it, or delete it.
   4. Edits and deletions remain in effect after the page is reloaded or the application restarts.
-- **Priority:** High (provisional; pending team approval)
-- **Estimated story points:** 2 (provisional; pending team approval)
+- **Priority:** High (provisional; pending project-owner approval)
+- **Estimated story points:** 2 (provisional; pending project-owner approval)
 - **Dependencies:** NT-02a — Create and view assignments and daily tasks.
-- **Owner:** Unassigned; team to allocate.
+- **Owner:** Individual developer.
 
 ### NT-03 — Complete and review tasks
 
@@ -74,10 +74,10 @@ The child estimates preserve the backlog's proposed total of 26 Fibonacci points
   2. The completed task appears in a separate Completed section.
   3. Completion status remains saved after a reload and application restart.
   4. A user cannot mark another account's task complete.
-- **Priority:** High (provisional; pending team approval)
-- **Estimated story points:** 3 (provisional; pending team approval)
+- **Priority:** High (provisional; pending project-owner approval)
+- **Estimated story points:** 3 (provisional; pending project-owner approval)
 - **Dependencies:** NT-02a — Create and view assignments and daily tasks.
-- **Owner:** Unassigned; team to allocate.
+- **Owner:** Individual developer.
 
 ### NT-04a — Search, filter, and order tasks
 
@@ -88,23 +88,23 @@ The child estimates preserve the backlog's proposed total of 26 Fibonacci points
   2. The user can filter their tasks by course and completion status.
   3. Active tasks with due dates are ordered by nearest due date first; tasks without a due date remain available in the results.
   4. Search, filters, and ordering never reveal another account's tasks.
-- **Priority:** High (provisional; pending team approval)
-- **Estimated story points:** 3 (provisional; pending team approval)
+- **Priority:** High (provisional; pending project-owner approval)
+- **Estimated story points:** 3 (provisional; pending project-owner approval)
 - **Dependencies:** NT-02a — Create and view assignments and daily tasks; NT-03 — Complete and review tasks.
-- **Owner:** Unassigned; team to allocate.
+- **Owner:** Individual developer.
 
 ### NT-04b — Set and change task priority
 
 - **Source:** NT-04 — Find and prioritize tasks.
 - **User story:** As a student or lecturer, I want to set a manual priority on my tasks so I can decide what to focus on.
 - **Acceptance criteria:**
-  1. Given a task owned by the signed-in user, they can set or change its priority using the choices agreed by the team.
+  1. Given a task owned by the signed-in user, they can set or change its priority using values approved by the project owner.
   2. The selected priority is visible with the task and remains saved after reload and application restart.
   3. A user cannot set or change the priority of another account's task.
-- **Priority:** High (provisional; pending team approval)
-- **Estimated story points:** 2 (provisional; pending team approval)
+- **Priority:** High (provisional; pending project-owner approval)
+- **Estimated story points:** 2 (provisional; pending project-owner approval)
 - **Dependencies:** NT-02a — Create and view assignments and daily tasks; NT-02b — Edit and delete personal tasks.
-- **Owner:** Unassigned; team to allocate.
+- **Owner:** Individual developer.
 
 ### NT-05a — Create and view study notes
 
@@ -115,10 +115,10 @@ The child estimates preserve the backlog's proposed total of 26 Fibonacci points
   2. The note appears in its owner's notes list.
   3. Given two accounts with different notes, each account sees only its own notes.
   4. Given a saved note, when the application restarts, then it is still stored and appears automatically in its owner's list.
-- **Priority:** Medium (provisional; pending team approval)
-- **Estimated story points:** 3 (provisional; pending team approval)
+- **Priority:** Medium (provisional; pending project-owner approval)
+- **Estimated story points:** 3 (provisional; pending project-owner approval)
 - **Dependencies:** NT-01b — Sign in to a protected workspace.
-- **Owner:** Unassigned; team to allocate.
+- **Owner:** Individual developer.
 
 ### NT-05b — Edit and delete personal notes
 
@@ -129,10 +129,10 @@ The child estimates preserve the backlog's proposed total of 26 Fibonacci points
   2. The owner can delete the note, after which it no longer appears in their list.
   3. A user cannot view through a direct request, edit, or delete another account's note.
   4. Edits and deletions remain in effect after a reload and application restart.
-- **Priority:** Medium (provisional; pending team approval)
-- **Estimated story points:** 2 (provisional; pending team approval)
+- **Priority:** Medium (provisional; pending project-owner approval)
+- **Estimated story points:** 2 (provisional; pending project-owner approval)
 - **Dependencies:** NT-05a — Create and view study notes.
-- **Owner:** Unassigned; team to allocate.
+- **Owner:** Individual developer.
 
 ### NT-06 — Search and filter study notes
 
@@ -142,16 +142,16 @@ The child estimates preserve the backlog's proposed total of 26 Fibonacci points
   1. Given a signed-in user, searching matches text in their note titles and content.
   2. The user can filter their notes by course or tag.
   3. Search and filter results contain only notes owned by the signed-in user.
-- **Priority:** Medium (provisional; pending team approval)
-- **Estimated story points:** 3 (provisional; pending team approval)
+- **Priority:** Medium (provisional; pending project-owner approval)
+- **Estimated story points:** 3 (provisional; pending project-owner approval)
 - **Dependencies:** NT-05a — Create and view study notes.
-- **Owner:** Unassigned; team to allocate.
+- **Owner:** Individual developer.
 
 ## Decisions to settle before implementation
 
-- **Task priority choices:** Pending team approval; agree on the available values before starting NT-04b.
-- **Account role representation:** Pending team approval; if Django is adopted, choose a custom user model or separate role profile before the first migration.
-- **Note tags:** Pending team approval; decide the storage model before implementing tag filtering.
-- **Optional due times:** Pending team approval; confirm time-zone and same-day ordering behavior before implementing time-based comparisons in NT-04a.
-- **Role display location:** Pending team approval; choose where the signed-in user's saved Student/Lecturer role appears in the account view.
-- **Architecture adoption:** Pending team approval; record the framework, database, and frontend choices in [decisions.md](./decisions.md) before implementation.
+- **Task priority choices:** Pending project-owner approval; choose the available values before starting NT-04b.
+- **Account role representation:** Pending project-owner approval; if Django is adopted, choose a custom user model or separate role profile before the first migration.
+- **Note tags:** Pending project-owner approval; decide the storage model before implementing tag filtering.
+- **Optional due times:** Pending project-owner approval; confirm time-zone and same-day ordering behavior before implementing time-based comparisons in NT-04a.
+- **Role display location:** Pending project-owner approval; choose where the signed-in user's saved Student/Lecturer role appears in the account view.
+- **Architecture adoption:** Pending project-owner approval; record the framework, database, and frontend choices in [decisions.md](./decisions.md) before implementation.

@@ -29,7 +29,7 @@ sources:
 - [Stack](#stack)
 - [Structural seed and operations](#structural-seed-and-operations)
 - [Capability map](#capability-map)
-- [Explicitly deferred decisions](#explicitly-deferred-decisions)
+- [Pending and deferred decisions](#pending-and-deferred-decisions)
 - [Open questions](#open-questions)
 
 ## Context and inherited invariants
@@ -38,17 +38,17 @@ This is a greenfield, local web application. The repository currently has no app
 
 | Invariant | Architecture implication |
 |---|---|
-| Students are the primary users; lecturers use the same basic workflows. | Keep one shared product experience; store the selected role without separate role-specific applications. |
+| Students and lecturers are the primary users and use the same basic workflows. | Keep one shared product experience; store the selected role without separate role-specific applications. |
 | Records are private to each account. | Every task and note belongs to its owner; reads and writes enforce ownership. |
 | The app runs locally and restores saved entries after restart. | Use a local persistent database; do not rely on browser-only storage or an external service. |
 | The interface is English and responsive on desktop, tablet, and mobile. | Use semantic HTML and responsive CSS; test all three device-size ranges. |
 | AI and external reminders are out of MVP. | No model, notification service, queue, or external API is required. |
 
-No numeric performance, availability, or concurrent-user targets are defined. The choices below are recommendations for the local course MVP, not team-approved decisions. The team should record its final stack choice in [decisions.md](decisions.md) before implementation.
+No numeric performance, availability, or concurrent-user targets are defined. The choices below are recommendations for the local course MVP, not yet approved by the project owner. Record the selected stack in [decisions.md](decisions.md) before implementation.
 
 ## Design paradigm and boundaries
 
-Use a **modular monolith**: one Django project, one local database, and small Django apps that own the account, task, and note capabilities. Render pages on the server and use normal HTTP form submissions. This keeps the application understandable to a four-person team and avoids a separate API, SPA, or service deployment.
+Use a **modular monolith**: one Django project, one local database, and small Django apps that own the account, task, and note capabilities. Render pages on the server and use normal HTTP form submissions. This keeps the application understandable for an individual developer and avoids a separate API, SPA, or service deployment.
 
 ```mermaid
 flowchart LR
@@ -91,7 +91,7 @@ No numeric OKR thresholds exist in the backlog. These recommendations are checke
 - **Prevents:** Different stories introducing incompatible frameworks or separate server processes.
 - **Rule:** Use one Django project with `accounts`, `tasks`, and `notes` apps. Keep request handling, validation, and persistence in Django; do not add a separate API service.
 - **Why:** Django supplies authentication, forms, ORM, migrations, and templates in one supported framework, reducing integration work.
-- **Status:** Recommended; team approval pending.
+- **Status:** Recommended; project-owner approval pending.
 
 ### AD-2 — SQLite for local persistence
 
@@ -99,7 +99,7 @@ No numeric OKR thresholds exist in the backlog. These recommendations are checke
 - **Prevents:** Requiring a separately installed database server for the local MVP.
 - **Rule:** Use Django's SQLite backend and a local `db.sqlite3` file for development and course demonstration. Keep the database file out of Git.
 - **Why:** It is included with Python, requires little setup, and satisfies persistent local storage. Reassess for a future deployment if sustained concurrent writes or multiple application servers are required; public access alone is not a reason to replace it.
-- **Status:** Recommended; team approval pending.
+- **Status:** Recommended; project-owner approval pending.
 
 ### AD-3 — Server-rendered responsive interface
 
@@ -107,7 +107,7 @@ No numeric OKR thresholds exist in the backlog. These recommendations are checke
 - **Prevents:** A separate frontend application, duplicated validation, and unnecessary API contracts.
 - **Rule:** Use Django templates, semantic HTML, responsive CSS, and only small amounts of vanilla JavaScript where needed. Submit mutations with POST forms protected by Django's CSRF middleware.
 - **Why:** The confirmed workflows are forms and lists; they do not require a client-side application.
-- **Status:** Recommended; team approval pending.
+- **Status:** Recommended; project-owner approval pending.
 
 ### AD-4 — Enforce account ownership on every record [ADOPTED]
 
@@ -133,7 +133,7 @@ No numeric OKR thresholds exist in the backlog. These recommendations are checke
 | Component | Recommendation | Reason / trade-off |
 |---|---|---|
 | Python | Python 3.11–3.14. | Python 3.11 meets the handout minimum; this range is compatible with Django 5.2. Re-check compatibility when choosing a newer Python release. |
-| Web framework | Django 5.2 LTS; current patch verified as 5.2.20 on 2026-12-03. | LTS support is a better fit for the course than chasing the newest feature release. Django includes auth, ORM, forms, migrations, and server-side templates. Flask is lighter, but the team would need to select and integrate those pieces separately. |
+| Web framework | Django 5.2 LTS; current patch verified as 5.2.20 on 2026-12-03. | LTS support is a better fit for the course than chasing the newest feature release. Django includes auth, ORM, forms, migrations, and server-side templates. Flask is lighter, but the developer would need to select and integrate those pieces separately. |
 | Database | SQLite, using Django's built-in backend. | No database server to install; good for local coursework. Reassess if a future deployment requires sustained concurrent writes or multiple application servers; public access alone does not rule it out. |
 | Frontend | Django templates + HTML + responsive CSS + small vanilla JavaScript. | One application and validation path; no SPA or Node build pipeline is needed for the confirmed flows. |
 | Authentication | Django's built-in authentication and sessions, with the required Student/Lecturer role represented by the accounts boundary. | Avoids custom password and session handling. Decide the exact role-model implementation before the first migration. |
@@ -170,7 +170,7 @@ docs/
   backlog.md
 ```
 
-During development, teammates can run Django locally after installing `requirements.txt` and applying migrations. The local database survives server restarts; it is not shared between team members and must not be committed. Use Django's development server only for local coursework, not for a public production deployment.
+During development, the individual developer can run Django locally after installing `requirements.txt` and applying migrations. The local database survives server restarts and must not be committed. Use Django's development server only for local coursework, not for a public production deployment.
 
 Conceptual data ownership:
 
@@ -193,17 +193,17 @@ The precise representation of note tags and account roles is left to their ownin
 | NT-05 — Study-note management | `notes`. |
 | NT-06 — Note search | `notes`. |
 
-## Explicitly deferred decisions
+## Pending and deferred decisions
 
-| Deferred choice | Status | Owner | Revisit when |
+| Deferred choice | Status | Related story | Revisit when |
 |---|---|---|---|
-| Available task-priority values; any search/filter expansion beyond title, course, and completion status. | Priority values pending team approval; further fields deferred unless scope changes. | NT-04 | Before implementing priority or changing scope. |
-| Custom Django user model versus a separate role profile. If using a custom user model, configure it before the first migration. | Pending team approval if Django is adopted. | NT-01 | Before the first database migration. |
-| Tag representation (per-note labels versus reusable tags). | Pending team approval. | NT-05 / NT-06 | Before implementing tag filtering. |
-| Time-zone and overdue behavior for optional due times. | Pending team approval. | NT-02 / NT-04 | Before implementing due-time comparisons. |
-| PostgreSQL and public deployment. | Deferred; no approval needed unless the deployment requirement changes. | Team | If the app must be hosted for concurrent users beyond the local course demo. |
+| Available task-priority values; any search/filter expansion beyond title, course, and completion status. | Priority values pending project-owner approval; further fields deferred unless scope changes. | NT-04 | Before implementing priority or changing scope. |
+| Custom Django user model versus a separate role profile. If using a custom user model, configure it before the first migration. | Pending project-owner approval if Django is adopted. | NT-01 | Before the first database migration. |
+| Tag representation (per-note labels versus reusable tags). | Pending project-owner approval. | NT-05 / NT-06 | Before implementing tag filtering. |
+| Time-zone and overdue behavior for optional due times. | Pending project-owner approval. | NT-02 / NT-04 | Before implementing due-time comparisons. |
+| Whether to defer PostgreSQL and public deployment for the local course MVP. | Pending project-owner approval to defer; revisit if deployment or concurrency requirements change. | — | If the app must be hosted for concurrent users beyond the local course demo. |
 
 ## Open questions
 
-- **Pending team approval:** accept or revise the recommended Django, SQLite, and server-rendered frontend choices; record the final decision in [decisions.md](decisions.md).
+- **Pending project-owner approval:** accept or revise the recommended Django, SQLite, and server-rendered frontend choices; record the final decision in [decisions.md](decisions.md).
 - No non-local deployment target or numeric load/availability target is in the approved requirements. Revisit database and deployment choices only if those requirements change.

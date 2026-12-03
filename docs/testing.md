@@ -2,18 +2,18 @@
 
 ## Purpose and status
 
-This plan turns the confirmed MVP in [backlog.md](./backlog.md) and the ten stories in [stories.md](./stories.md) into checks the team can run while building and before submission. It follows the proposed structure in [architecture.md](./architecture.md).
+This plan turns the confirmed MVP in [backlog.md](./backlog.md) and the ten stories in [stories.md](./stories.md) into checks the individual developer can run while building and before submission. It follows the proposed structure in [architecture.md](./architecture.md).
 
-**Status:** Planned; implementation has not started, so no tests have been run. Known bugs are not assessed yet. The architecture recommends Django and SQLite, but the team has not recorded adoption in [decisions.md](./decisions.md). The examples below assume that proposal; use the equivalent tools if the team chooses another Python framework.
+**Status:** Planned; implementation has not started, so no tests have been run. Known bugs are not assessed yet. The architecture recommends Django and SQLite, but the project owner has not approved the choices in [decisions.md](./decisions.md). The examples below assume that proposal; update them if the project owner selects another Python framework.
 
 ## Test approach
 
 - Add focused tests with each story and run them before opening its pull request.
 - Use automated tests for Python behavior, forms, views, and data access. Use a separate test database so tests do not change a developer's saved data.
-- Run the full automated suite and the acceptance checks before the final course demonstration.
+- Run the full automated suite and the acceptance checks before submission.
 - Keep evidence in `tests/` and update this plan's result column when a test is run. Do not mark planned checks as passed.
 
-If Django is adopted, use its built-in test runner and test client; do not add a separate test framework unless the team decides it is needed. The final test command should be documented in the project README once the app exists.
+If Django is adopted, use its built-in test runner and test client; do not add a separate test framework unless the project owner decides it is needed. The final test command should be documented in the project README once the app exists.
 
 ## 1. Unit testing
 
@@ -25,7 +25,7 @@ Test small pieces of Python behavior without opening a browser or relying on a r
 | Task status | Marking an active task complete changes its status; it is no longer treated as active. | NT-03 — Complete and review tasks |
 | Task search and ordering | Title search and course/status filters return matching tasks; date-only due dates sort nearest first. | NT-04a — Search, filter, and order tasks |
 | Note search | Searching matches note title and content; course and tag filters select the expected notes. | NT-06 — Search and filter notes |
-| Priority values | A chosen priority is accepted and displayed consistently after the team agrees on the available values. | NT-04b — Set and change task priority |
+| Priority values | A chosen priority is accepted and displayed consistently after the project owner approves the available values. | NT-04b — Set and change task priority |
 
 Keep these tests fast and focused. Tests that need accounts and saved records belong in integration or privacy tests below.
 
@@ -33,7 +33,7 @@ Keep these tests fast and focused. Tests that need accounts and saved records be
 
 Check that pages, authentication, forms, and database operations work together. With Django, use its test client and test database rather than a live local database.
 
-- Register a Student account and a Lecturer account. For each, verify the stored role matches the registration choice, sign in, open the account view at the location selected by the team, confirm the displayed role, reload, and sign in again to confirm it remains correct.
+- Register a Student account and a Lecturer account. For each, verify the stored role matches the registration choice, sign in, open the account view at the location selected by the project owner, confirm the displayed role, reload, and sign in again to confirm it remains correct.
 - Create, list, edit, and delete a task through the application; confirm the saved values appear in the response.
 - Mark a task complete and confirm it appears in the Completed section.
 - Create, list, edit, and delete a note through the application.
@@ -56,7 +56,7 @@ Use the automated test client for response and form checks; use a real browser f
 
 ## 4. Database persistence testing
 
-- Use the test database for automated persistence checks; do not point automated tests at a teammate's local `db.sqlite3`.
+- Use the test database for automated persistence checks; do not point automated tests at the developer's local `db.sqlite3`.
 - Create a task and a note, stop and restart the local application without deleting the database, then confirm both records still appear for their owner.
 - Confirm edits, deletions, and task completion state remain correct after restart.
 - Confirm a clean database can be created from the project's migrations.
@@ -76,16 +76,16 @@ Record a failing cross-account check as a release blocker; account privacy is a 
 
 ## 6. Acceptance tests
 
-Run these end-to-end checks in the browser against the local app before the final demonstration. Use sample data only. **Result** stays “Not run” until someone records the outcome.
+Run these end-to-end checks in the browser against the local app before submission. Use sample data only. **Result** stays “Not run” until the developer records the outcome.
 
 | ID | Story coverage | Test case and steps | Expected result | Result |
 |---|---|---|---|---|
-| AT-01 | NT-01a — Register an account and choose a role; NT-01b — Sign in to a protected workspace | Register a Student account and a Lecturer account. For each, record the selected role, sign in, open the account view at the location selected by the team, and confirm the displayed role. Reload, sign out, sign in again, and check the display again. While signed out, try to open a private page. | Each account saves and displays its correct role after reload and a new sign-in; both roles use the same MVP workflows; the signed-out request asks the visitor to sign in. | Not run |
+| AT-01 | NT-01a — Register an account and choose a role; NT-01b — Sign in to a protected workspace | Register a Student account and a Lecturer account. For each, record the selected role, sign in, open the account view at the location selected by the project owner, and confirm the displayed role. Reload, sign out, sign in again, and check the display again. While signed out, try to open a private page. | Each account saves and displays its correct role after reload and a new sign-in; both roles use the same MVP workflows; the signed-out request asks the visitor to sign in. | Not run |
 | AT-02 | NT-02a — Create and view assignments and daily tasks | As a signed-in user, add “Essay” with a course and due date, then add “Review flashcards” without course or due details. Open the task list. | Both tasks appear in one list with the entered details; the daily task is accepted without course or deadline details. | Not run |
 | AT-03 | NT-02b — Edit and delete personal tasks | Edit the “Essay” title or due date, then delete “Review flashcards.” Reload the list. | The edited values appear; the deleted task is absent. | Not run |
 | AT-04 | NT-03 — Complete and review tasks | Mark “Essay” complete and open the active and Completed sections. | “Essay” leaves the active list and appears in Completed. | Not run |
 | AT-05 | NT-04a — Search, filter, and order tasks | At test time, create tasks with date-only due dates two and seven days from today, plus one with no due date. Search by title, filter by course and status, then view the active list. | Search and filters return matching tasks. The task due in two days appears before the one due in seven days; the task without a date remains available. | Not run |
-| AT-06 | NT-04b — Set and change task priority | After the team agrees on priority choices, set a task's priority, change it, reload the page, and restart the app. | The chosen value is visible and the latest value remains saved. | Blocked until priority choices are agreed |
+| AT-06 | NT-04b — Set and change task priority | After the project owner approves priority choices, set a task's priority, change it, reload the page, and restart the app. | The chosen value is visible and the latest value remains saved. | Blocked until priority choices are approved |
 | AT-07 | NT-05a — Create and view study notes; NT-05b — Edit and delete personal notes | Create a note with a title, content, course, and two tags. Edit its content and tags, then delete it. | The note and its updates appear in the owner's notes list; after deletion it is absent. | Not run |
 | AT-08 | NT-06 — Search and filter study notes | Create notes with different titles, content, courses, and tags. Search by a title word and a content word, then filter by course and tag. | Each search returns matching notes; each filter returns notes matching the selected course or tag. | Not run |
 | AT-09 | NT-02a — Create and view tasks; NT-03 — Complete and review tasks; NT-05a — Create and view study notes | Save a task, mark it complete, and save a note. Stop and restart the application without deleting its database, then sign in again. | The task, its completion state, and the note are still present for that account. | Not run |
@@ -94,7 +94,7 @@ Run these end-to-end checks in the browser against the local app before the fina
 
 ## Open test decisions
 
-- **Pending team approval:** choose task-priority values before AT-06 can run.
-- **Pending team approval:** choose where the saved Student/Lecturer role appears in the signed-in account view; AT-01 checks the saved value against that display.
-- **Pending team approval:** define same-day due-time ordering and time-zone behavior. AT-05 intentionally tests date-only ordering.
-- **Pending team approval:** accept or revise the Django, SQLite, and server-rendered frontend recommendations in [decisions.md](./decisions.md). Update this plan's test command/tooling if the team chooses a different stack.
+- **Pending project-owner approval:** choose task-priority values before AT-06 can run.
+- **Pending project-owner approval:** choose where the saved Student/Lecturer role appears in the signed-in account view; AT-01 checks the saved value against that display.
+- **Pending project-owner approval:** define same-day due-time ordering and time-zone behavior. AT-05 intentionally tests date-only ordering.
+- **Pending project-owner approval:** accept or revise the Django, SQLite, and server-rendered frontend recommendations in [decisions.md](./decisions.md). Update this plan's test command/tooling if another stack is selected.
