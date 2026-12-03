@@ -3,6 +3,7 @@
 Team project for the course. Build a simple **Notes & Todos web application** in **Python** (Django or another Python web framework), working in a small team with **GitHub Copilot** and the **BMAD method**.
 
 - **Must: web app.** A web application (Django or another Python web framework) running locally in the browser.
+- **Must: responsive interface.** Support desktop, tablet, and mobile screen sizes.
 - **Must: minimum functions (MVP):** input, list, mark as done, persistent storage (database), saved entries shown automatically on start.
 - **Bonus: AI features.** For example an LLM turns "I have to go shopping tomorrow at 4 p.m." into a todo with date, time and title; automatic tags; summaries of long notes.
 - **Submission:** Fri 18 Dec 2026, 23:59, via Moodle, either as a **ZIP** of the project or a **link** to this repository. There is no presentation: the project and its documents are the deliverable (see section 5).
@@ -61,7 +62,7 @@ Ask `bmad help` at any point for the recommended next step. Skill names can diff
 - **One story = one branch = one pull request**, reviewed by a teammate.
 - **Fresh chat per BMAD workflow.** Let the documents carry context, which also saves Copilot quota.
 - Keep the app runnable for teammates: `requirements.txt`, a README section on how to start the web app (create venv, install, migrate, run server). Never commit `.venv` or `db.sqlite3`.
-- Keep BMAD outputs (brief, backlog, architecture, stories) in `docs/` and commit them. You need them for the presentation.
+- Keep BMAD outputs (brief, backlog, architecture, stories) in `docs/` and commit them. You need them for the submission.
 
 ## 4. Repository layout
 
