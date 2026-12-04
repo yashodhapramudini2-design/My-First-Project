@@ -352,6 +352,12 @@ class TaskTests(TestCase):
             owner=self.alice, title='Essay done', course='English', is_completed=True
         )
         Task.objects.create(
+            owner=self.alice,
+            title='Essay lab',
+            course='Science',
+            is_completed=False,
+        )
+        Task.objects.create(
             owner=self.alice, title='Lab', course='Science', is_completed=False
         )
         self.login(self.alice)
@@ -368,8 +374,26 @@ class TaskTests(TestCase):
         self.assertEqual(list(response.context['completed_tasks']), [])
         self.assertContains(response, 'Pending')
         self.assertNotContains(response, 'Essay done')
+        self.assertNotContains(response, 'Essay lab')
         self.assertNotContains(response, 'Lab')
         self.assertContains(response, 'English')
+
+    def test_course_filter_only_returns_selected_course(self):
+        english_task = Task.objects.create(
+            owner=self.alice, title='English essay', course='English'
+        )
+        science_task = Task.objects.create(
+            owner=self.alice, title='Science essay', course='Science'
+        )
+        self.login(self.alice)
+
+        response = self.client.get(reverse('task_list'), {'course': 'English'})
+
+        self.assertEqual(list(response.context['pending_tasks']), [english_task])
+        self.assertEqual(list(response.context['completed_tasks']), [])
+        self.assertContains(response, 'English essay')
+        self.assertNotContains(response, 'Science essay')
+        self.assertEqual(response.context['filter_form']['course'].value(), 'English')
 
     def test_completed_status_shows_only_completed_section(self):
         Task.objects.create(owner=self.alice, title='Pending')
