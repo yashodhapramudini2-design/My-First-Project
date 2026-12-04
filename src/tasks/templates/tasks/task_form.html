@@ -1,8 +1,8 @@
 {% extends "base.html" %}
-{% block title %}Add task{% endblock %}
+{% block title %}{{ page_title }}{% endblock %}
 {% block content %}
 <section class="card">
-    <h1>Add a task</h1>
+    <h1>{{ heading }}</h1>
     <form method="post" novalidate>
         {% csrf_token %}
         {% if form.non_field_errors %}
@@ -19,7 +19,7 @@
                 {% endif %}
             </div>
         {% endfor %}
-        <button type="submit">Save task</button>
+        <button type="submit">{{ submit_label }}</button>
         <a href="{% url 'task_list' %}">Cancel</a>
     </form>
 </section>

@@ -31,6 +31,16 @@ class TaskTests(TestCase):
                 f"{reverse('login')}?next={reverse(name)}",
             )
 
+    def test_anonymous_edit_and_delete_pages_redirect_to_login(self):
+        task = Task.objects.create(owner=self.alice, title='Alice task')
+
+        for name in ('task_edit', 'task_delete'):
+            response = self.client.get(reverse(name, args=[task.pk]))
+            self.assertRedirects(
+                response,
+                f"{reverse('login')}?next={reverse(name, args=[task.pk])}",
+            )
+
     def test_missing_title_is_rejected_and_renders_error(self):
         self.login(self.alice)
         response = self.client.post(reverse('task_create'), {'title': ''})
@@ -84,6 +94,200 @@ class TaskTests(TestCase):
         self.assertContains(page, '2:30')
         self.assertContains(page, 'Submit the final draft.')
 
+    def test_owner_can_edit_task_and_completion_and_owner_are_not_editable(self):
+        task = Task.objects.create(
+            owner=self.alice,
+            title='Old title',
+            course='Old course',
+            is_completed=True,
+        )
+        self.login(self.alice)
+        edit_url = reverse('task_edit', args=[task.pk])
+
+        response = self.client.get(edit_url)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context['form']['title'].value(), 'Old title')
+
+        response = self.client.post(
+            edit_url,
+            {
+                'title': 'Updated title',
+                'course': 'Biology',
+                'due_date': '2026-12-10',
+                'due_time': '14:30',
+                'description': 'Updated details.',
+                'owner': self.bob.pk,
+                'is_completed': 'false',
+            },
+        )
+
+        self.assertRedirects(response, reverse('task_list'))
+        task.refresh_from_db()
+        self.assertEqual(task.title, 'Updated title')
+        self.assertEqual(task.course, 'Biology')
+        self.assertEqual(task.due_date, date(2026, 12, 10))
+        self.assertEqual(task.due_time, time(14, 30))
+        self.assertEqual(task.description, 'Updated details.')
+        self.assertEqual(task.owner, self.alice)
+        self.assertTrue(task.is_completed)
+        self.assertContains(self.client.get(reverse('task_list')), 'Updated title')
+
+    def test_invalid_task_edit_does_not_save(self):
+        task = Task.objects.create(owner=self.alice, title='Keep this title')
+        self.login(self.alice)
+
+        response = self.client.post(
+            reverse('task_edit', args=[task.pk]),
+            {'title': '', 'course': 'Biology'},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('title', response.context['form'].errors)
+        task.refresh_from_db()
+        self.assertEqual(task.title, 'Keep this title')
+        self.assertEqual(task.course, '')
+
+    def test_task_edit_and_delete_controls_are_shown_in_both_sections(self):
+        pending = Task.objects.create(owner=self.alice, title='Pending task')
+        completed = Task.objects.create(
+            owner=self.alice,
+            title='Completed task',
+            is_completed=True,
+        )
+        self.login(self.alice)
+
+        response = self.client.get(reverse('task_list'))
+
+        for task in (pending, completed):
+            self.assertContains(response, reverse('task_edit', args=[task.pk]))
+            self.assertContains(response, reverse('task_delete', args=[task.pk]))
+
+    def test_another_user_cannot_view_or_edit_task(self):
+        task = Task.objects.create(owner=self.alice, title='Private task')
+        self.login(self.bob)
+
+        response = self.client.get(reverse('task_edit', args=[task.pk]))
+        self.assertEqual(response.status_code, 404)
+        self.assertNotIn(b'Private task', response.content)
+
+        response = self.client.post(
+            reverse('task_edit', args=[task.pk]),
+            {'title': 'Changed by Bob'},
+        )
+        self.assertEqual(response.status_code, 404)
+        self.assertNotIn(b'Private task', response.content)
+
+        task.refresh_from_db()
+        self.assertEqual(task.title, 'Private task')
+        self.assertEqual(task.owner, self.alice)
+
+    def test_owner_can_delete_task_after_confirmation(self):
+        task = Task.objects.create(owner=self.alice, title='Remove this task')
+        self.login(self.alice)
+        delete_url = reverse('task_delete', args=[task.pk])
+
+        response = self.client.get(delete_url)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Remove this task')
+        self.assertTrue(Task.objects.filter(pk=task.pk).exists())
+
+        response = self.client.post(delete_url)
+
+        self.assertRedirects(response, reverse('task_list'))
+        self.assertFalse(Task.objects.filter(pk=task.pk).exists())
+        self.assertNotContains(self.client.get(reverse('task_list')), 'Remove this task')
+
+    def test_another_user_cannot_view_or_delete_task(self):
+        task = Task.objects.create(owner=self.alice, title='Private task')
+        self.login(self.bob)
+        delete_url = reverse('task_delete', args=[task.pk])
+
+        response = self.client.get(delete_url)
+        self.assertEqual(response.status_code, 404)
+        self.assertNotIn(b'Private task', response.content)
+
+        response = self.client.post(delete_url)
+        self.assertEqual(response.status_code, 404)
+        self.assertNotIn(b'Private task', response.content)
+        self.assertTrue(Task.objects.filter(pk=task.pk, owner=self.alice).exists())
+
+    def test_edit_and_delete_unknown_task_return_404(self):
+        self.login(self.alice)
+
+        for name in ('task_edit', 'task_delete'):
+            response = self.client.get(reverse(name, args=[99999]))
+            self.assertEqual(response.status_code, 404)
+
+    def test_edit_and_delete_reject_unsupported_methods(self):
+        task = Task.objects.create(owner=self.alice, title='Keep this task')
+        self.login(self.alice)
+
+        for name in ('task_edit', 'task_delete'):
+            response = self.client.put(reverse(name, args=[task.pk]))
+            self.assertEqual(response.status_code, 405)
+
+        self.assertTrue(Task.objects.filter(pk=task.pk).exists())
+
+    def test_delete_requires_csrf_token(self):
+        task = Task.objects.create(owner=self.alice, title='CSRF protected task')
+        csrf_client = Client(enforce_csrf_checks=True)
+        csrf_client.login(username=self.alice.username, password=self.password)
+        delete_url = reverse('task_delete', args=[task.pk])
+        confirmation = csrf_client.get(delete_url)
+        self.assertEqual(confirmation.status_code, 200)
+
+        response = csrf_client.post(delete_url)
+
+        self.assertEqual(response.status_code, 403)
+        self.assertTrue(Task.objects.filter(pk=task.pk).exists())
+
+        token_match = re.search(
+            rb'name="csrfmiddlewaretoken" value="([^"]+)"',
+            confirmation.content,
+        )
+        self.assertIsNotNone(token_match)
+        response = csrf_client.post(
+            delete_url,
+            {'csrfmiddlewaretoken': token_match.group(1).decode()},
+        )
+
+        self.assertRedirects(response, reverse('task_list'))
+        self.assertFalse(Task.objects.filter(pk=task.pk).exists())
+
+    def test_edit_requires_csrf_token(self):
+        task = Task.objects.create(owner=self.alice, title='Original title')
+        csrf_client = Client(enforce_csrf_checks=True)
+        csrf_client.login(username=self.alice.username, password=self.password)
+        edit_url = reverse('task_edit', args=[task.pk])
+        edit_page = csrf_client.get(edit_url)
+
+        response = csrf_client.post(
+            edit_url,
+            {'title': 'Changed title'},
+        )
+
+        self.assertEqual(response.status_code, 403)
+        task.refresh_from_db()
+        self.assertEqual(task.title, 'Original title')
+
+        token_match = re.search(
+            rb'name="csrfmiddlewaretoken" value="([^"]+)"',
+            edit_page.content,
+        )
+        self.assertIsNotNone(token_match)
+        response = csrf_client.post(
+            edit_url,
+            {
+                'csrfmiddlewaretoken': token_match.group(1).decode(),
+                'title': 'Changed title',
+            },
+        )
+
+        self.assertRedirects(response, reverse('task_list'))
+        task.refresh_from_db()
+        self.assertEqual(task.title, 'Changed title')
+
     def test_task_owner_cannot_be_submitted_and_lists_are_isolated(self):
         Task.objects.create(owner=self.alice, title='Alice task')
         Task.objects.create(owner=self.bob, title='Bob task')
@@ -127,6 +331,138 @@ class TaskTests(TestCase):
         self.assertEqual(list(response.context['pending_tasks']), [pending_task])
         self.assertEqual(list(response.context['completed_tasks']), [task])
         self.assertContains(response, 'Mark complete', count=1)
+
+    def test_search_matches_title_case_insensitively_for_owner_only(self):
+        Task.objects.create(owner=self.alice, title='Study Biology')
+        Task.objects.create(owner=self.alice, title='Write essay')
+        Task.objects.create(owner=self.bob, title='Study Biology')
+        self.login(self.alice)
+
+        response = self.client.get(reverse('task_list'), {'q': 'biology'})
+
+        self.assertContains(response, 'Study Biology')
+        self.assertNotContains(response, 'Write essay')
+        self.assertContains(response, 'value="biology"')
+
+    def test_course_and_status_filters_combine(self):
+        Task.objects.create(
+            owner=self.alice, title='Essay', course='English', is_completed=False
+        )
+        Task.objects.create(
+            owner=self.alice, title='Essay done', course='English', is_completed=True
+        )
+        Task.objects.create(
+            owner=self.alice,
+            title='Essay lab',
+            course='Science',
+            is_completed=False,
+        )
+        Task.objects.create(
+            owner=self.alice, title='Lab', course='Science', is_completed=False
+        )
+        self.login(self.alice)
+
+        response = self.client.get(reverse('task_list'), {
+            'q': 'essay',
+            'course': 'English',
+            'status': 'Pending',
+        })
+
+        self.assertEqual(list(response.context['pending_tasks']), [
+            Task.objects.get(owner=self.alice, title='Essay')
+        ])
+        self.assertEqual(list(response.context['completed_tasks']), [])
+        self.assertContains(response, 'Pending')
+        self.assertNotContains(response, 'Essay done')
+        self.assertNotContains(response, 'Essay lab')
+        self.assertNotContains(response, 'Lab')
+        self.assertContains(response, 'English')
+
+    def test_course_filter_only_returns_selected_course(self):
+        english_task = Task.objects.create(
+            owner=self.alice, title='English essay', course='English'
+        )
+        science_task = Task.objects.create(
+            owner=self.alice, title='Science essay', course='Science'
+        )
+        self.login(self.alice)
+
+        response = self.client.get(reverse('task_list'), {'course': 'English'})
+
+        self.assertEqual(list(response.context['pending_tasks']), [english_task])
+        self.assertEqual(list(response.context['completed_tasks']), [])
+        self.assertContains(response, 'English essay')
+        self.assertNotContains(response, 'Science essay')
+        self.assertEqual(response.context['filter_form']['course'].value(), 'English')
+
+    def test_completed_status_shows_only_completed_section(self):
+        Task.objects.create(owner=self.alice, title='Pending')
+        completed = Task.objects.create(
+            owner=self.alice, title='Completed', is_completed=True
+        )
+        self.login(self.alice)
+
+        response = self.client.get(reverse('task_list'), {'status': 'Completed'})
+
+        self.assertFalse(response.context['show_pending'])
+        self.assertTrue(response.context['show_completed'])
+        self.assertEqual(list(response.context['completed_tasks']), [completed])
+        self.assertNotContains(response, '<h2>Pending</h2>', html=True)
+        self.assertContains(response, '<h2>Completed</h2>', html=True)
+
+    def test_pending_tasks_order_dated_before_undated(self):
+        undated = Task.objects.create(owner=self.alice, title='Undated')
+        later = Task.objects.create(
+            owner=self.alice, title='Later', due_date=date(2026, 12, 20)
+        )
+        earlier = Task.objects.create(
+            owner=self.alice, title='Earlier', due_date=date(2026, 12, 10)
+        )
+        self.login(self.alice)
+
+        response = self.client.get(reverse('task_list'))
+
+        self.assertEqual(
+            list(response.context['pending_tasks']),
+            [earlier, later, undated],
+        )
+
+    def test_empty_search_has_clear_feedback_and_retained_term(self):
+        Task.objects.create(owner=self.alice, title='Essay')
+        self.login(self.alice)
+
+        response = self.client.get(reverse('task_list'), {'q': 'missing'})
+
+        self.assertContains(response, 'No tasks match your search and filters.')
+        self.assertContains(response, 'value="missing"')
+
+    def test_invalid_course_and_status_produce_field_errors_and_no_results(self):
+        Task.objects.create(owner=self.alice, title='Essay', course='English')
+        self.login(self.alice)
+
+        response = self.client.get(reverse('task_list'), {
+            'course': 'Stale course',
+            'status': 'Unknown',
+        })
+
+        self.assertTrue(response.context['filter_form'].errors)
+        self.assertIn('course', response.context['filter_form'].errors)
+        self.assertIn('status', response.context['filter_form'].errors)
+        self.assertEqual(list(response.context['pending_tasks']), [])
+        self.assertEqual(list(response.context['completed_tasks']), [])
+        self.assertContains(response, 'No task results are shown')
+
+    def test_course_choices_and_results_exclude_other_accounts(self):
+        Task.objects.create(owner=self.alice, title='Alice essay', course='English')
+        Task.objects.create(owner=self.bob, title='Bob essay', course='Secret Science')
+        self.login(self.alice)
+
+        response = self.client.get(reverse('task_list'), {'q': 'essay'})
+
+        self.assertContains(response, 'Alice essay')
+        self.assertNotContains(response, 'Bob essay')
+        self.assertContains(response, 'English')
+        self.assertNotContains(response, 'Secret Science')
 
     def test_completed_status_persists_across_fresh_requests(self):
         task = Task.objects.create(owner=self.alice, title='Essay')
