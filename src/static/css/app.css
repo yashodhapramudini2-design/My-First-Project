@@ -1,0 +1,42 @@
+:root {
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    color: #172033;
+    background: #f4f6fa;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+.site-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.75rem 1.25rem;
+    background: #ffffff;
+    border-bottom: 1px solid #dfe3ea;
+}
+.site-header nav { display: flex; align-items: center; gap: 0.75rem; }
+.brand { color: #172033; font-weight: 700; text-decoration: none; }
+.page { width: min(100% - 2rem, 38rem); margin: 2rem auto; }
+.card { background: #ffffff; border: 1px solid #dfe3ea; border-radius: 0.5rem; padding: clamp(1rem, 4vw, 2rem); }
+.field { margin-bottom: 1rem; }
+.field label { display: block; margin-bottom: 0.35rem; font-weight: 600; }
+.field input, .field select {
+    width: 100%;
+    min-height: 2.75rem;
+    padding: 0.55rem 0.65rem;
+    border: 1px solid #aeb6c4;
+    border-radius: 0.35rem;
+    background: #ffffff;
+}
+button { min-height: 2.75rem; padding: 0.55rem 1rem; border: 0; border-radius: 0.35rem; background: #245ea8; color: #ffffff; cursor: pointer; }
+.logout-form { margin: 0; }
+.logout-form button { min-height: auto; padding: 0.45rem 0.75rem; background: transparent; color: #245ea8; }
+.errors { color: #9f1d20; }
+.errors p { margin: 0.25rem 0; }
+dt { margin-top: 0.75rem; font-weight: 700; }
+dd { margin-left: 0; }
+@media (max-width: 32rem) {
+    .site-header { align-items: flex-start; flex-direction: column; }
+    .page { width: min(100% - 1rem, 38rem); margin: 1rem auto; }
+}

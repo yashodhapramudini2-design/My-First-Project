@@ -4,9 +4,19 @@
 
 This backlog covers the confirmed MVP, ordered by rank. High/Medium priorities and Fibonacci story-point estimates are provisional until approved by the project owner; the estimates are not commitments.
 
-Shared MVP constraints: local Python web application; English interface; responsive on desktop, tablet, and mobile; persistent database storage; saved records are available after restarting the application. AI features, external deadline notifications, and lecturer-specific workflows are out of scope.
+Shared MVP constraints: local Python web application; English interface; responsive on desktop, tablet, and mobile; SQLite persistence; saved records are loaded automatically after restarting the application. AI features, external deadline notifications, and lecturer-specific workflows are out of scope.
 
 All stories are **Not done — implementation has not started**.
+
+## Course-assignment minimum and next development stories
+
+The university assignment's core Notes & Todos requirements are planned immediately after the current account registration/login slice. They are not part of that account slice:
+
+1. **NT-02a — Create and view assignments and daily tasks:** add tasks, display all of the signed-in user's saved tasks, persist them in SQLite, and load them automatically at application start or restart.
+2. **NT-03 — Complete and review tasks:** mark a task complete and keep that status saved.
+3. **NT-05a — Create and view study notes:** add notes, display all of the signed-in user's saved notes, persist them in SQLite, and load them automatically at application start or restart.
+
+These stories cover adding entries, listing them, marking tasks done, database persistence, and automatically showing saved entries after a restart. Search, filtering, priority, editing, and deletion remain separate follow-up work.
 
 ## Ranked stories
 
@@ -33,7 +43,7 @@ All stories are **Not done — implementation has not started**.
   1. A signed-in user can add, edit, and delete tasks in one list.
   2. A task has a title and can include a course, due date, optional due time, description, and manual priority. Course and deadline details can be omitted for daily tasks.
   3. Tasks belong to the signed-in user's account.
-  4. Saved tasks remain available after restarting the application and are loaded automatically.
+  4. All of the signed-in user's saved tasks are stored in SQLite and loaded automatically into the task list when the application starts or restarts.
 - **Status:** Not done — implementation has not started.
 
 ### Rank 3 — NT-03: Complete tasks and review completed work
@@ -71,7 +81,7 @@ All stories are **Not done — implementation has not started**.
   1. A signed-in user can add, edit, and delete notes.
   2. Each note has a title and content, and can include a course and tags.
   3. Notes belong to the signed-in user's account.
-  4. Saved notes remain available after restarting the application and are loaded automatically.
+  4. All of the signed-in user's saved notes are stored in SQLite and loaded automatically into the notes list when the application starts or restarts.
 - **Status:** Not done — implementation has not started.
 
 ### Rank 6 — NT-06: Find study notes

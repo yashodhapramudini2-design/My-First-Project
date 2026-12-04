@@ -4,9 +4,19 @@
 
 These small stories refine the six ranked items in [backlog.md](./backlog.md), using the privacy and component boundaries in [architecture.md](./architecture.md). Each is sized for the individual developer to handle in its own branch and pull request.
 
-The proposed architecture uses a Django modular monolith, server-rendered pages, and SQLite for local persistence; the project owner has not yet approved those choices in [decisions.md](./decisions.md). The stories describe user outcomes and do not depend on adopting that stack.
+The project owner has selected Django 5.2.20 and SQLite for implementation. The stories describe user outcomes and do not add a separate frontend or service architecture.
 
 The story-level estimates preserve the backlog's proposed total of 26 Fibonacci points. Every High/Medium priority and story-point estimate is provisional pending project-owner approval. All stories are planned; implementation has not started. English text and responsive behavior apply on desktop, tablet, and mobile. AI features, external reminders, and lecturer-specific workflows remain out of scope.
+
+### Immediate next development stories after account registration/login
+
+The current slice is limited to Django project configuration and registration/login. After it, implement these stories to deliver the university assignment's core Notes & Todos requirements, before optional search, filtering, and priority work:
+
+1. **NT-02a:** add tasks and display all saved tasks from SQLite automatically, including after an application restart.
+2. **NT-03:** mark tasks complete and retain their completion state.
+3. **NT-05a:** add notes and display all saved notes from SQLite automatically, including after an application restart.
+
+Together these stories cover adding tasks and notes, displaying saved entries, completing tasks, SQLite persistence, and automatic reload after restart.
 
 ## Ranked stories
 
@@ -42,10 +52,10 @@ The story-level estimates preserve the backlog's proposed total of 26 Fibonacci 
 - **Source:** NT-02 — Manage assignments and daily tasks.
 - **User story:** As a student or lecturer, I want one list for assignments and daily tasks so I can keep academic work together.
 - **Acceptance criteria:**
-  1. Given a signed-in user, when they add a task with a title, then it appears in their task list.
+  1. Given a signed-in user, when they add a task with a title, then it appears in their task list alongside all other saved tasks belonging to that user.
   2. A task can include a course, due date, optional due time, and description; course and deadline details may be omitted for a daily task.
   3. Given two accounts with different tasks, each account's list shows only its own tasks.
-  4. Given a saved task, when the application restarts, then the task is still stored and appears automatically in its owner's list.
+  4. Given saved tasks, when the application starts or restarts, then all of the signed-in user's tasks are loaded from SQLite and displayed automatically.
 - **Priority:** High (provisional; pending project-owner approval)
 - **Estimated story points:** 3 (provisional; pending project-owner approval)
 - **Dependencies:** NT-01b — Sign in to a protected workspace.
@@ -70,7 +80,7 @@ The story-level estimates preserve the backlog's proposed total of 26 Fibonacci 
 - **Source:** NT-03 — Complete tasks and review completed work.
 - **User story:** As a student or lecturer, I want to mark a task complete and find it later so I can distinguish finished work from work still to do.
 - **Acceptance criteria:**
-  1. Given an active task owned by the signed-in user, when they mark it complete, then it is no longer shown as active.
+  1. Given an active task owned by the signed-in user, when they mark it complete, then it is no longer shown as active and its completion state is saved in SQLite.
   2. The completed task appears in a separate Completed section.
   3. Completion status remains saved after a reload and application restart.
   4. A user cannot mark another account's task complete.
@@ -111,10 +121,10 @@ The story-level estimates preserve the backlog's proposed total of 26 Fibonacci 
 - **Source:** NT-05 — Manage study notes.
 - **User story:** As a student or lecturer, I want to create and browse notes organized by course and tags so I can keep academic material together.
 - **Acceptance criteria:**
-  1. Given a signed-in user, they can create a note with a title and content, with an optional course and one or more tags.
-  2. The note appears in its owner's notes list.
+  1. Given a signed-in user, they can create a note with a title and content, with an optional course and one or more tags; the note is stored in SQLite.
+  2. The note appears in its owner's notes list alongside all other saved notes belonging to that user.
   3. Given two accounts with different notes, each account sees only its own notes.
-  4. Given a saved note, when the application restarts, then it is still stored and appears automatically in its owner's list.
+  4. Given saved notes, when the application starts or restarts, then all of the signed-in user's notes are loaded from SQLite and displayed automatically.
 - **Priority:** Medium (provisional; pending project-owner approval)
 - **Estimated story points:** 3 (provisional; pending project-owner approval)
 - **Dependencies:** NT-01b — Sign in to a protected workspace.
