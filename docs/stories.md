@@ -89,6 +89,7 @@ Together these stories cover adding tasks and notes, displaying saved entries, c
 - **Estimated story points:** 3 (provisional; pending project-owner approval)
 - **Dependencies:** NT-02a — Create and view assignments and daily tasks.
 - **Owner:** Individual developer.
+- **Status:** Complete — implemented and covered by focused Django completion and privacy tests.
 
 ### NT-04a — Search, filter, and order tasks
 

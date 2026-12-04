@@ -13,6 +13,7 @@ class Task(models.Model):
     due_date = models.DateField(blank=True, null=True)
     due_time = models.TimeField(blank=True, null=True)
     description = models.TextField(blank=True)
+    is_completed = models.BooleanField(default=False)
 
     def __str__(self):
         return self.title

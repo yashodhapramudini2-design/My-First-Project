@@ -1,7 +1,8 @@
+import re
 from datetime import date, time
 
 from django.contrib.auth import get_user_model
-from django.test import TestCase
+from django.test import Client, TestCase
 from django.urls import reverse
 
 from tasks.models import Task
@@ -49,6 +50,7 @@ class TaskTests(TestCase):
         task = Task.objects.get()
         self.assertEqual(task.owner, self.alice)
         self.assertEqual(task.title, 'Review flashcards')
+        self.assertFalse(task.is_completed)
         self.assertEqual(task.course, '')
         self.assertIsNone(task.due_date)
         self.assertIsNone(task.due_time)
@@ -107,3 +109,97 @@ class TaskTests(TestCase):
         bob_page = self.client.get(reverse('task_list'))
         self.assertContains(bob_page, 'Bob task')
         self.assertNotContains(bob_page, 'Alice task')
+
+    def test_owner_can_complete_task_and_it_moves_to_completed(self):
+        task = Task.objects.create(owner=self.alice, title='Essay')
+        pending_task = Task.objects.create(owner=self.alice, title='Read chapter')
+
+        self.login(self.alice)
+        response = self.client.post(reverse('task_complete', args=[task.pk]))
+
+        self.assertRedirects(response, reverse('task_list'))
+        task.refresh_from_db()
+        self.assertTrue(task.is_completed)
+
+        response = self.client.get(reverse('task_list'))
+        self.assertContains(response, '<h2>Pending</h2>', html=True)
+        self.assertContains(response, '<h2>Completed</h2>', html=True)
+        self.assertEqual(list(response.context['pending_tasks']), [pending_task])
+        self.assertEqual(list(response.context['completed_tasks']), [task])
+        self.assertContains(response, 'Mark complete', count=1)
+
+    def test_completed_status_persists_across_fresh_requests(self):
+        task = Task.objects.create(owner=self.alice, title='Essay')
+        self.login(self.alice)
+        self.client.post(reverse('task_complete', args=[task.pk]))
+
+        task.refresh_from_db()
+        self.assertTrue(task.is_completed)
+        page = self.client.get(reverse('task_list'))
+        self.assertEqual(list(page.context['pending_tasks']), [])
+        self.assertEqual(list(page.context['completed_tasks']), [task])
+        self.assertNotContains(page, 'Mark complete')
+
+    def test_another_user_cannot_complete_task(self):
+        task = Task.objects.create(owner=self.alice, title='Alice essay')
+        self.login(self.bob)
+
+        response = self.client.post(reverse('task_complete', args=[task.pk]))
+
+        self.assertEqual(response.status_code, 404)
+        self.assertNotIn(b'Alice essay', response.content)
+        task.refresh_from_db()
+        self.assertFalse(task.is_completed)
+        self.assertNotContains(
+            self.client.get(reverse('task_list')),
+            'Alice essay',
+        )
+
+    def test_anonymous_completion_redirects_to_login(self):
+        task = Task.objects.create(owner=self.alice, title='Essay')
+
+        response = self.client.post(reverse('task_complete', args=[task.pk]))
+
+        self.assertRedirects(
+            response,
+            f"{reverse('login')}?next={reverse('task_complete', args=[task.pk])}",
+        )
+        task.refresh_from_db()
+        self.assertFalse(task.is_completed)
+
+    def test_completion_route_rejects_get(self):
+        task = Task.objects.create(owner=self.alice, title='Essay')
+        self.login(self.alice)
+
+        response = self.client.get(reverse('task_complete', args=[task.pk]))
+
+        self.assertEqual(response.status_code, 405)
+        task.refresh_from_db()
+        self.assertFalse(task.is_completed)
+
+    def test_completion_form_requires_csrf_token(self):
+        task = Task.objects.create(owner=self.alice, title='Essay')
+        csrf_client = Client(enforce_csrf_checks=True)
+        csrf_client.login(username=self.alice.username, password=self.password)
+        url = reverse('task_complete', args=[task.pk])
+
+        response = csrf_client.post(url)
+
+        self.assertEqual(response.status_code, 403)
+        task.refresh_from_db()
+        self.assertFalse(task.is_completed)
+
+        page = csrf_client.get(reverse('task_list'))
+        token_match = re.search(
+            rb'name="csrfmiddlewaretoken" value="([^"]+)"',
+            page.content,
+        )
+        self.assertIsNotNone(token_match)
+        response = csrf_client.post(
+            url,
+            {'csrfmiddlewaretoken': token_match.group(1).decode()},
+        )
+
+        self.assertRedirects(response, reverse('task_list'))
+        task.refresh_from_db()
+        self.assertTrue(task.is_completed)

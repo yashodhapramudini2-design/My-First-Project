@@ -56,7 +56,7 @@ These stories cover adding entries, listing them, marking tasks done, database p
   1. A user can mark an incomplete task as complete.
   2. A completed task appears in a separate Completed section.
   3. Completion status remains saved after restarting the application.
-- **Status:** Not done — implementation has not started.
+- **Status:** Complete — pending/completed sections and owner-protected persisted completion are implemented.
 
 ### Rank 4 — NT-04: Find and prioritize tasks
 

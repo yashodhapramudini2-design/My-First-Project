@@ -4,11 +4,38 @@
 <section class="card">
     <h1>Your tasks</h1>
     <a class="button-link" href="{% url 'task_create' %}">Add task</a>
-    {% if tasks %}
+    <h2>Pending</h2>
+    {% if pending_tasks %}
         <ul class="task-list">
-            {% for task in tasks %}
+            {% for task in pending_tasks %}
                 <li class="task-item">
-                    <h2>{{ task.title }}</h2>
+                    <h3>{{ task.title }}</h3>
+                    {% if task.course %}<p class="task-meta"><strong>Course:</strong> {{ task.course }}</p>{% endif %}
+                    {% if task.due_date or task.due_time %}
+                        <p class="task-meta">
+                            <strong>Deadline:</strong>
+                            {% if task.due_date %}{{ task.due_date|date:"F j, Y" }}{% endif %}
+                            {% if task.due_time %}{% if task.due_date %} at {% endif %}{{ task.due_time|time:"P" }}{% endif %}
+                        </p>
+                    {% endif %}
+                    {% if task.description %}<p class="task-description">{{ task.description }}</p>{% endif %}
+                    <form method="post" action="{% url 'task_complete' task.pk %}">
+                        {% csrf_token %}
+                        <button type="submit">Mark complete</button>
+                    </form>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p class="empty-state">No pending tasks.</p>
+    {% endif %}
+
+    <h2>Completed</h2>
+    {% if completed_tasks %}
+        <ul class="task-list">
+            {% for task in completed_tasks %}
+                <li class="task-item">
+                    <h3>{{ task.title }}</h3>
                     {% if task.course %}<p class="task-meta"><strong>Course:</strong> {{ task.course }}</p>{% endif %}
                     {% if task.due_date or task.due_time %}
                         <p class="task-meta">
@@ -22,7 +49,7 @@
             {% endfor %}
         </ul>
     {% else %}
-        <p class="empty-state">No tasks yet. Add one to get started.</p>
+        <p class="empty-state">No completed tasks yet.</p>
     {% endif %}
 </section>
 {% endblock %}
