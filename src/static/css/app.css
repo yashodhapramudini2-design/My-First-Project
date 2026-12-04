@@ -21,7 +21,7 @@ body { margin: 0; }
 .card { background: #ffffff; border: 1px solid #dfe3ea; border-radius: 0.5rem; padding: clamp(1rem, 4vw, 2rem); }
 .field { margin-bottom: 1rem; }
 .field label { display: block; margin-bottom: 0.35rem; font-weight: 600; }
-.field input, .field select {
+.field input, .field select, .field textarea {
     width: 100%;
     min-height: 2.75rem;
     padding: 0.55rem 0.65rem;
@@ -29,7 +29,16 @@ body { margin: 0; }
     border-radius: 0.35rem;
     background: #ffffff;
 }
+.field textarea { min-height: 7rem; resize: vertical; }
 button { min-height: 2.75rem; padding: 0.55rem 1rem; border: 0; border-radius: 0.35rem; background: #245ea8; color: #ffffff; cursor: pointer; }
+.button-link { display: inline-block; min-height: 2.75rem; padding: 0.65rem 1rem; border-radius: 0.35rem; background: #245ea8; color: #ffffff; text-decoration: none; }
+.task-list { list-style: none; padding: 0; margin: 1.25rem 0 0; }
+.task-item { border-top: 1px solid #dfe3ea; padding: 1rem 0; overflow-wrap: anywhere; }
+.task-item:first-child { border-top: 0; }
+.task-item h2 { margin: 0 0 0.35rem; font-size: 1.1rem; }
+.task-meta { color: #5a6475; margin: 0.25rem 0; }
+.task-description { white-space: pre-wrap; margin: 0.75rem 0 0; }
+.empty-state { color: #5a6475; }
 .logout-form { margin: 0; }
 .logout-form button { min-height: auto; padding: 0.45rem 0.75rem; background: transparent; color: #245ea8; }
 .errors { color: #9f1d20; }

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Tasks{% endblock %}
+{% block content %}
+<section class="card">
+    <h1>Your tasks</h1>
+    <a class="button-link" href="{% url 'task_create' %}">Add task</a>
+    {% if tasks %}
+        <ul class="task-list">
+            {% for task in tasks %}
+                <li class="task-item">
+                    <h2>{{ task.title }}</h2>
+                    {% if task.course %}<p class="task-meta"><strong>Course:</strong> {{ task.course }}</p>{% endif %}
+                    {% if task.due_date or task.due_time %}
+                        <p class="task-meta">
+                            <strong>Deadline:</strong>
+                            {% if task.due_date %}{{ task.due_date|date:"F j, Y" }}{% endif %}
+                            {% if task.due_time %}{% if task.due_date %} at {% endif %}{{ task.due_time|time:"P" }}{% endif %}
+                        </p>
+                    {% endif %}
+                    {% if task.description %}<p class="task-description">{{ task.description }}</p>{% endif %}
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p class="empty-state">No tasks yet. Add one to get started.</p>
+    {% endif %}
+</section>
+{% endblock %}

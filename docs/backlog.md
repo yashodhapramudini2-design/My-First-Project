@@ -6,13 +6,13 @@ This backlog covers the confirmed MVP, ordered by rank. High/Medium priorities a
 
 Shared MVP constraints: local Python web application; English interface; responsive on desktop, tablet, and mobile; SQLite persistence; saved records are loaded automatically after restarting the application. AI features, external deadline notifications, and lecturer-specific workflows are out of scope.
 
-All stories are **Not done — implementation has not started**.
+Implementation is underway. NT-01 is partially complete, and NT-02 is partially complete: NT-02a is done while NT-02b remains. Other parent stories are not done.
 
-## Course-assignment minimum and next development stories
+## Course-assignment minimum and core development stories
 
-The university assignment's core Notes & Todos requirements are planned immediately after the current account registration/login slice. They are not part of that account slice:
+The account registration/login slice is implemented. NT-02a is complete; NT-03 and NT-05a remain as core work needed for the university assignment:
 
-1. **NT-02a — Create and view assignments and daily tasks:** add tasks, display all of the signed-in user's saved tasks, persist them in SQLite, and load them automatically at application start or restart.
+1. **NT-02a — Create and view assignments and daily tasks (complete):** add tasks, display all of the signed-in user's saved tasks, persist them in SQLite, and load them automatically at application start or restart.
 2. **NT-03 — Complete and review tasks:** mark a task complete and keep that status saved.
 3. **NT-05a — Create and view study notes:** add notes, display all of the signed-in user's saved notes, persist them in SQLite, and load them automatically at application start or restart.
 
@@ -31,7 +31,7 @@ These stories cover adding entries, listing them, marking tasks done, database p
   2. A registered user can sign in and access the application.
   3. Given two accounts with different records, each account can view and change only its own records.
   4. After sign-in, the account view displays the role saved for that user.
-- **Status:** Not done — implementation has not started.
+- **Status:** Partially done — account registration/login is implemented; task privacy is covered by NT-02a, while notes remain future work.
 
 ### Rank 2 — NT-02: Manage assignments and daily tasks
 
@@ -44,7 +44,7 @@ These stories cover adding entries, listing them, marking tasks done, database p
   2. A task has a title and can include a course, due date, optional due time, description, and manual priority. Course and deadline details can be omitted for daily tasks.
   3. Tasks belong to the signed-in user's account.
   4. All of the signed-in user's saved tasks are stored in SQLite and loaded automatically into the task list when the application starts or restarts.
-- **Status:** Not done — implementation has not started.
+- **Status:** Partially done — NT-02a create/view tasks is complete; NT-02b edit/delete remains separate work.
 
 ### Rank 3 — NT-03: Complete tasks and review completed work
 

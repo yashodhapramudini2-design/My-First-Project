@@ -4,7 +4,7 @@
 
 This plan turns the confirmed MVP in [backlog.md](./backlog.md) and the ten stories in [stories.md](./stories.md) into checks the individual developer can run while building and before submission. It follows the proposed structure in [architecture.md](./architecture.md).
 
-**Status:** Planned; implementation has not started, so no tests have been run. Known bugs are not assessed yet. The architecture recommends Django and SQLite, but the project owner has not approved the choices in [decisions.md](./decisions.md). The examples below assume that proposal; update them if the project owner selects another Python framework.
+**Status:** Implementation is in progress. Automated account and NT-02a tests have run; task create/list pages have also been checked in a browser. Broader account and notes browser checks remain. Known bugs are not assessed yet. The project uses Django 5.2.20 and SQLite; update these examples if the stack changes.
 
 ## Test approach
 
@@ -81,7 +81,7 @@ Run these end-to-end checks in the browser against the local app before submissi
 | ID | Story coverage | Test case and steps | Expected result | Result |
 |---|---|---|---|---|
 | AT-01 | NT-01a — Register an account and choose a role; NT-01b — Sign in to a protected workspace | Register a Student account and a Lecturer account. For each, record the selected role, sign in, open the account view at the location selected by the project owner, and confirm the displayed role. Reload, sign out, sign in again, and check the display again. While signed out, try to open a private page. | Each account saves and displays its correct role after reload and a new sign-in; both roles use the same MVP workflows; the signed-out request asks the visitor to sign in. | Not run |
-| AT-02 | NT-02a — Create and view assignments and daily tasks | As a signed-in user, add “Essay” with a course and due date, then add “Review flashcards” without course or due details. Open the task list. | Both tasks appear in one list with the entered details; the daily task is accepted without course or deadline details. | Not run |
+| AT-02 | NT-02a — Create and view assignments and daily tasks | As a signed-in user, add “Essay” with a course and due date, then add “Review flashcards” without course or due details. Open the task list. | Both tasks appear in one list with the entered details; the daily task is accepted without course or deadline details. | Automated and browser checks passed on temporary data |
 | AT-03 | NT-02b — Edit and delete personal tasks | Edit the “Essay” title or due date, then delete “Review flashcards.” Reload the list. | The edited values appear; the deleted task is absent. | Not run |
 | AT-04 | NT-03 — Complete and review tasks | Mark “Essay” complete and open the active and Completed sections. | “Essay” leaves the active list and appears in Completed. | Not run |
 | AT-05 | NT-04a — Search, filter, and order tasks | At test time, create tasks with date-only due dates two and seven days from today, plus one with no due date. Search by title, filter by course and status, then view the active list. | Search and filters return matching tasks. The task due in two days appears before the one due in seven days; the task without a date remains available. | Not run |
@@ -92,9 +92,17 @@ Run these end-to-end checks in the browser against the local app before submissi
 | AT-10 | NT-01 — Register and keep records private; NT-02a — Create and view tasks; NT-05a — Create and view study notes | Create separate records under Accounts A and B. Sign in as each account, search and filter, then try direct requests to the other account's records and attempt changes. | Each account sees and changes only its own records; the other account's record content is not disclosed or changed. | Not run |
 | AT-11 | Shared English and responsive UI requirement | Open account, task, and note pages at desktop, tablet, and mobile widths; check forms, messages, lists, and navigation at each size. | Text and controls are English, usable at all three sizes, and readable without horizontal scrolling. | Not run |
 
+### Verification recorded 2026-12-04
+
+- Django system check, migration consistency check, migration application, and all 11 account/task tests passed.
+- `tests/test_tasks.py` covers required and optional task fields, owner assignment, owner-isolated task lists, and anonymous redirects.
+- A task written to a temporary SQLite database remained visible after restarting the Django server and reloading the authenticated task list.
+- Task form and list pages were checked at 1440px, 768px, and 375px; the document width matched each viewport, with no horizontal overflow.
+- Broader account/note UI, edit/delete, and completion checks have not been run for this slice. Those results remain `Not run` or are covered by a later story.
+
 ## Open test decisions
 
 - **Pending project-owner approval:** choose task-priority values before AT-06 can run.
 - **Pending project-owner approval:** choose where the saved Student/Lecturer role appears in the signed-in account view; AT-01 checks the saved value against that display.
 - **Pending project-owner approval:** define same-day due-time ordering and time-zone behavior. AT-05 intentionally tests date-only ordering.
-- **Pending project-owner approval:** accept or revise the Django, SQLite, and server-rendered frontend recommendations in [decisions.md](./decisions.md). Update this plan's test command/tooling if another stack is selected.
+- The project uses Django 5.2.20, SQLite, and server-rendered templates; revise test tooling only if the selected stack changes.

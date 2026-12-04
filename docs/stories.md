@@ -6,13 +6,13 @@ These small stories refine the six ranked items in [backlog.md](./backlog.md), u
 
 The project owner has selected Django 5.2.20 and SQLite for implementation. The stories describe user outcomes and do not add a separate frontend or service architecture.
 
-The story-level estimates preserve the backlog's proposed total of 26 Fibonacci points. Every High/Medium priority and story-point estimate is provisional pending project-owner approval. All stories are planned; implementation has not started. English text and responsive behavior apply on desktop, tablet, and mobile. AI features, external reminders, and lecturer-specific workflows remain out of scope.
+The story-level estimates preserve the backlog's proposed total of 26 Fibonacci points. Every High/Medium priority and story-point estimate is provisional pending project-owner approval. NT-01a, NT-01b, and NT-02a are implemented; the remaining stories are planned. English text and responsive behavior apply on desktop, tablet, and mobile. AI features, external reminders, and lecturer-specific workflows remain out of scope.
 
-### Immediate next development stories after account registration/login
+### Core development stories after account registration/login
 
-The current slice is limited to Django project configuration and registration/login. After it, implement these stories to deliver the university assignment's core Notes & Todos requirements, before optional search, filtering, and priority work:
+The registration/login slice is implemented, as is NT-02a. These stories deliver the university assignment's core Notes & Todos requirements, before optional search, filtering, and priority work:
 
-1. **NT-02a:** add tasks and display all saved tasks from SQLite automatically, including after an application restart.
+1. **NT-02a (complete):** add tasks and display all saved tasks from SQLite automatically, including after an application restart.
 2. **NT-03:** mark tasks complete and retain their completion state.
 3. **NT-05a:** add notes and display all saved notes from SQLite automatically, including after an application restart.
 
@@ -60,6 +60,7 @@ Together these stories cover adding tasks and notes, displaying saved entries, c
 - **Estimated story points:** 3 (provisional; pending project-owner approval)
 - **Dependencies:** NT-01b — Sign in to a protected workspace.
 - **Owner:** Individual developer.
+- **Status:** Complete — implemented and covered by focused Django tests.
 
 ### NT-02b — Edit and delete personal tasks
 

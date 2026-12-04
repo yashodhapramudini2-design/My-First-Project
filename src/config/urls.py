@@ -27,4 +27,5 @@ urlpatterns = [
     path('logout/', LogoutView.as_view(), name='logout'),
     path('account/', account, name='account'),
     path('accounts/', include('accounts.urls')),
+    path('tasks/', include('tasks.urls')),
 ]
