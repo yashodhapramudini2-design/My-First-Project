@@ -199,7 +199,7 @@ NT-05a adopts reusable, owner-scoped tags. Tags have an owner foreign key and an
 
 | Deferred choice | Status | Related story | Revisit when |
 |---|---|---|---|
-| Available task-priority values; any search/filter expansion beyond title, course, and completion status. | Priority values pending project-owner approval; further fields deferred unless scope changes. | NT-04 | Before implementing priority or changing scope. |
+| Any search/filter expansion beyond title, course, and completion status. | Further fields deferred unless scope changes. | NT-04 | Before changing task-search scope. |
 | Custom Django user model versus a separate role profile. If using a custom user model, configure it before the first migration. | Pending project-owner approval if Django is adopted. | NT-01 | Before the first database migration. |
 | Tag representation (per-note labels versus reusable tags). | Pending project-owner approval. | NT-05 / NT-06 | Before implementing tag filtering. |
 | Time-zone and overdue behavior for optional due times. | Pending project-owner approval. | NT-02 / NT-04 | Before implementing due-time comparisons. |

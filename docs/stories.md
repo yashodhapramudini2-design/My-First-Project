@@ -6,11 +6,11 @@ These small stories refine the six ranked items in [backlog.md](./backlog.md), u
 
 The project owner has selected Django 5.2.20 and SQLite for implementation. The stories describe user outcomes and do not add a separate frontend or service architecture.
 
-The story-level estimates preserve the backlog's proposed total of 26 Fibonacci points. Every High/Medium priority and story-point estimate is provisional pending project-owner approval. NT-01a, NT-01b, NT-02a, NT-03, and NT-05a are implemented; the remaining stories are planned. English text and responsive behavior apply on desktop, tablet, and mobile. AI features, external reminders, and lecturer-specific workflows remain out of scope.
+The story-level estimates preserve the backlog's proposed total of 26 Fibonacci points. Story priorities (High/Medium) and story-point estimates remain provisional pending project-owner approval. NT-01a, NT-01b, NT-02a, NT-02b, NT-03, NT-04a, NT-04b, and NT-05a are implemented; NT-05b and NT-06 remain planned. English text and responsive behavior apply on desktop, tablet, and mobile. AI features, external reminders, and lecturer-specific workflows remain out of scope.
 
 ### Core development stories after account registration/login
 
-The registration/login slice, NT-02a, NT-02b, NT-03, and NT-05a are implemented. These stories deliver the university assignment's core Notes & Todos requirements, before optional search, filtering, and priority work:
+The registration/login slice, NT-02a, NT-02b, NT-03, and NT-05a deliver the university assignment's core Notes & Todos requirements. Task search/filtering and priority (NT-04a and NT-04b) are also implemented; note search/filtering and note editing/deletion remain planned:
 
 1. **NT-02a (complete):** add tasks and display all saved tasks from SQLite automatically, including after an application restart.
 2. **NT-02b (complete):** edit and delete personal tasks while preserving account privacy.
@@ -113,13 +113,14 @@ Together these stories cover adding tasks and notes, displaying saved entries, c
 - **Source:** NT-04 — Find and prioritize tasks.
 - **User story:** As a student or lecturer, I want to set a manual priority on my tasks so I can decide what to focus on.
 - **Acceptance criteria:**
-  1. Given a task owned by the signed-in user, they can set or change its priority using values approved by the project owner.
+  1. Given a task owned by the signed-in user, they can set or change its priority to Low, Medium, or High. If no priority is selected, it defaults to Medium.
   2. The selected priority is visible with the task and remains saved after reload and application restart.
   3. A user cannot set or change the priority of another account's task.
 - **Priority:** High (provisional; pending project-owner approval)
 - **Estimated story points:** 2 (provisional; pending project-owner approval)
 - **Dependencies:** NT-02a — Create and view assignments and daily tasks; NT-02b — Edit and delete personal tasks.
 - **Owner:** Individual developer.
+- **Status:** Complete — Low, Medium, and High priorities, the Medium default, owner-scoped editing, and display are implemented and covered by focused tests.
 
 ### NT-05a — Create and view study notes
 
@@ -165,7 +166,7 @@ Together these stories cover adding tasks and notes, displaying saved entries, c
 
 ## Decisions to settle before implementation
 
-- **Task priority choices:** Pending project-owner approval; choose the available values before starting NT-04b.
+- **Task priority choices:** Approved — Low, Medium, and High; Medium is the default when no priority is selected.
 - **Account role representation:** Pending project-owner approval; if Django is adopted, choose a custom user model or separate role profile before the first migration.
 - **Note tags:** Approved — optional tags use reusable owner-scoped records related to notes.
 - **Optional due times:** Pending project-owner approval; confirm time-zone and same-day ordering behavior before implementing time-based comparisons in NT-04a.
