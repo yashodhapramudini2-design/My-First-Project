@@ -4,60 +4,95 @@
 <section class="card">
     <h1>Your tasks</h1>
     <a class="button-link" href="{% url 'task_create' %}">Add task</a>
-    <h2>Pending</h2>
-    {% if pending_tasks %}
-        <ul class="task-list">
-            {% for task in pending_tasks %}
-                <li class="task-item">
-                    <h3>{{ task.title }}</h3>
-                    {% if task.course %}<p class="task-meta"><strong>Course:</strong> {{ task.course }}</p>{% endif %}
-                    {% if task.due_date or task.due_time %}
-                        <p class="task-meta">
-                            <strong>Deadline:</strong>
-                            {% if task.due_date %}{{ task.due_date|date:"F j, Y" }}{% endif %}
-                            {% if task.due_time %}{% if task.due_date %} at {% endif %}{{ task.due_time|time:"P" }}{% endif %}
-                        </p>
-                    {% endif %}
-                    {% if task.description %}<p class="task-description">{{ task.description }}</p>{% endif %}
-                    <div class="task-actions">
-                        <a class="button-link" href="{% url 'task_edit' task.pk %}">Edit</a>
-                        <a class="button-link button-link-danger" href="{% url 'task_delete' task.pk %}">Delete</a>
-                    </div>
-                    <form method="post" action="{% url 'task_complete' task.pk %}">
-                        {% csrf_token %}
-                        <button type="submit">Mark complete</button>
-                    </form>
-                </li>
+    <form method="get" class="task-filters">
+        <div class="field">
+            {{ filter_form.q.label_tag }}
+            {{ filter_form.q }}
+        </div>
+        <div class="field">
+            {{ filter_form.course.label_tag }}
+            {{ filter_form.course }}
+        </div>
+        <div class="field">
+            {{ filter_form.status.label_tag }}
+            {{ filter_form.status }}
+        </div>
+        <div class="filter-actions">
+            <button type="submit">Apply filters</button>
+            <a class="button-link" href="{% url 'task_list' %}">Clear</a>
+        </div>
+    </form>
+    {% if filter_form.errors %}
+        <div class="errors" role="alert">
+            {% for field in filter_form %}
+                {% for error in field.errors %}
+                    <p>{{ field.label }}: {{ error }}</p>
+                {% endfor %}
             {% endfor %}
-        </ul>
-    {% else %}
-        <p class="empty-state">No pending tasks.</p>
+        </div>
+        <p class="empty-state">No task results are shown because a filter is invalid.</p>
+    {% elif filters_active and not pending_tasks and not completed_tasks %}
+        <p class="empty-state">No tasks match your search and filters.</p>
     {% endif %}
 
-    <h2>Completed</h2>
-    {% if completed_tasks %}
-        <ul class="task-list">
-            {% for task in completed_tasks %}
-                <li class="task-item">
-                    <h3>{{ task.title }}</h3>
-                    {% if task.course %}<p class="task-meta"><strong>Course:</strong> {{ task.course }}</p>{% endif %}
-                    {% if task.due_date or task.due_time %}
-                        <p class="task-meta">
-                            <strong>Deadline:</strong>
-                            {% if task.due_date %}{{ task.due_date|date:"F j, Y" }}{% endif %}
-                            {% if task.due_time %}{% if task.due_date %} at {% endif %}{{ task.due_time|time:"P" }}{% endif %}
-                        </p>
-                    {% endif %}
-                    {% if task.description %}<p class="task-description">{{ task.description }}</p>{% endif %}
-                    <div class="task-actions">
-                        <a class="button-link" href="{% url 'task_edit' task.pk %}">Edit</a>
-                        <a class="button-link button-link-danger" href="{% url 'task_delete' task.pk %}">Delete</a>
-                    </div>
-                </li>
-            {% endfor %}
-        </ul>
-    {% else %}
-        <p class="empty-state">No completed tasks yet.</p>
+    {% if show_pending %}
+        <h2>Pending</h2>
+        {% if pending_tasks %}
+            <ul class="task-list">
+                {% for task in pending_tasks %}
+                    <li class="task-item">
+                        <h3>{{ task.title }}</h3>
+                        {% if task.course %}<p class="task-meta"><strong>Course:</strong> {{ task.course }}</p>{% endif %}
+                        {% if task.due_date or task.due_time %}
+                            <p class="task-meta">
+                                <strong>Deadline:</strong>
+                                {% if task.due_date %}{{ task.due_date|date:"F j, Y" }}{% endif %}
+                                {% if task.due_time %}{% if task.due_date %} at {% endif %}{{ task.due_time|time:"P" }}{% endif %}
+                            </p>
+                        {% endif %}
+                        {% if task.description %}<p class="task-description">{{ task.description }}</p>{% endif %}
+                        <div class="task-actions">
+                            <a class="button-link" href="{% url 'task_edit' task.pk %}">Edit</a>
+                            <a class="button-link button-link-danger" href="{% url 'task_delete' task.pk %}">Delete</a>
+                        </div>
+                        <form method="post" action="{% url 'task_complete' task.pk %}">
+                            {% csrf_token %}
+                            <button type="submit">Mark complete</button>
+                        </form>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p class="empty-state">No pending tasks.</p>
+        {% endif %}
+    {% endif %}
+
+    {% if show_completed %}
+        <h2>Completed</h2>
+        {% if completed_tasks %}
+            <ul class="task-list">
+                {% for task in completed_tasks %}
+                    <li class="task-item">
+                        <h3>{{ task.title }}</h3>
+                        {% if task.course %}<p class="task-meta"><strong>Course:</strong> {{ task.course }}</p>{% endif %}
+                        {% if task.due_date or task.due_time %}
+                            <p class="task-meta">
+                                <strong>Deadline:</strong>
+                                {% if task.due_date %}{{ task.due_date|date:"F j, Y" }}{% endif %}
+                                {% if task.due_time %}{% if task.due_date %} at {% endif %}{{ task.due_time|time:"P" }}{% endif %}
+                            </p>
+                        {% endif %}
+                        {% if task.description %}<p class="task-description">{{ task.description }}</p>{% endif %}
+                        <div class="task-actions">
+                            <a class="button-link" href="{% url 'task_edit' task.pk %}">Edit</a>
+                            <a class="button-link button-link-danger" href="{% url 'task_delete' task.pk %}">Delete</a>
+                        </div>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p class="empty-state">No completed tasks yet.</p>
+        {% endif %}
     {% endif %}
 </section>
 {% endblock %}

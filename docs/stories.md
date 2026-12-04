@@ -106,6 +106,7 @@ Together these stories cover adding tasks and notes, displaying saved entries, c
 - **Estimated story points:** 3 (provisional; pending project-owner approval)
 - **Dependencies:** NT-02a — Create and view assignments and daily tasks; NT-03 — Complete and review tasks.
 - **Owner:** Individual developer.
+- **Status:** Complete — title search, owner-scoped course/status filters, pending date ordering, and cross-account privacy are implemented and covered by focused Django tests.
 
 ### NT-04b — Set and change task priority
 

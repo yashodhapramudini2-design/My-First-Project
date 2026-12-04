@@ -70,7 +70,7 @@ These stories cover adding, listing, editing, and deleting tasks; marking tasks 
   2. A user can set a manual priority on a task.
   3. A user can search tasks by title and organize them by course and completion status.
   4. The available manual-priority choices remain pending project-owner approval and must be agreed before implementation.
-- **Status:** Not done — implementation has not started.
+- **Status:** NT-04a complete — title search, course/status filtering, owner privacy, and pending due-date ordering are implemented and verified. NT-04b remains pending.
 
 ### Rank 5 — NT-05: Manage study notes
 
