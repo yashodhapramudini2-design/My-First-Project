@@ -2,7 +2,9 @@ import re
 from datetime import date, time
 
 from django.contrib.auth import get_user_model
-from django.test import Client, TestCase
+from django.db import connection
+from django.db.migrations.executor import MigrationExecutor
+from django.test import Client, TestCase, TransactionTestCase
 from django.urls import reverse
 
 from tasks.models import Task
@@ -94,12 +96,108 @@ class TaskTests(TestCase):
         self.assertContains(page, '2:30')
         self.assertContains(page, 'Submit the final draft.')
 
+    def test_priority_defaults_to_medium_when_not_selected(self):
+        self.login(self.alice)
+        create_url = reverse('task_create')
+
+        response = self.client.get(create_url)
+        self.assertEqual(
+            response.context['form']['priority'].value(),
+            Task.Priority.MEDIUM,
+        )
+
+        response = self.client.post(create_url, {'title': 'Default priority'})
+
+        self.assertRedirects(response, reverse('task_list'))
+        task = Task.objects.get(owner=self.alice, title='Default priority')
+        self.assertEqual(task.priority, Task.Priority.MEDIUM)
+        self.assertContains(
+            self.client.get(reverse('task_list')),
+            '<strong>Priority:</strong> Medium',
+            html=True,
+        )
+
+    def test_owner_can_change_priority_and_it_persists_on_fresh_request(self):
+        task = Task.objects.create(
+            owner=self.alice,
+            title='Priority task',
+            priority=Task.Priority.LOW,
+        )
+        self.login(self.alice)
+        edit_url = reverse('task_edit', args=[task.pk])
+
+        response = self.client.get(edit_url)
+        self.assertEqual(
+            response.context['form']['priority'].value(),
+            Task.Priority.LOW,
+        )
+
+        response = self.client.post(edit_url, {
+            'title': task.title,
+            'priority': Task.Priority.HIGH,
+        })
+
+        self.assertRedirects(response, reverse('task_list'))
+        task.refresh_from_db()
+        self.assertEqual(task.priority, Task.Priority.HIGH)
+        self.assertContains(
+            self.client.get(reverse('task_list')),
+            '<strong>Priority:</strong> High',
+            html=True,
+        )
+
+    def test_priority_is_displayed_for_pending_and_completed_tasks(self):
+        Task.objects.create(
+            owner=self.alice,
+            title='Low pending task',
+            priority=Task.Priority.LOW,
+        )
+        Task.objects.create(
+            owner=self.alice,
+            title='High completed task',
+            priority=Task.Priority.HIGH,
+            is_completed=True,
+        )
+        self.login(self.alice)
+
+        response = self.client.get(reverse('task_list'))
+
+        self.assertContains(
+            response,
+            '<strong>Priority:</strong> Low',
+            html=True,
+        )
+        self.assertContains(
+            response,
+            '<strong>Priority:</strong> High',
+            html=True,
+        )
+
+    def test_invalid_priority_does_not_change_task(self):
+        task = Task.objects.create(
+            owner=self.alice,
+            title='Valid task',
+            priority=Task.Priority.LOW,
+        )
+        self.login(self.alice)
+
+        response = self.client.post(
+            reverse('task_edit', args=[task.pk]),
+            {'title': task.title, 'priority': 'urgent'},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('priority', response.context['form'].errors)
+        task.refresh_from_db()
+        self.assertEqual(task.priority, Task.Priority.LOW)
+
     def test_owner_can_edit_task_and_completion_and_owner_are_not_editable(self):
         task = Task.objects.create(
             owner=self.alice,
             title='Old title',
             course='Old course',
             is_completed=True,
+            priority=Task.Priority.HIGH,
         )
         self.login(self.alice)
         edit_url = reverse('task_edit', args=[task.pk])
@@ -130,6 +228,7 @@ class TaskTests(TestCase):
         self.assertEqual(task.description, 'Updated details.')
         self.assertEqual(task.owner, self.alice)
         self.assertTrue(task.is_completed)
+        self.assertEqual(task.priority, Task.Priority.HIGH)
         self.assertContains(self.client.get(reverse('task_list')), 'Updated title')
 
     def test_invalid_task_edit_does_not_save(self):
@@ -163,7 +262,11 @@ class TaskTests(TestCase):
             self.assertContains(response, reverse('task_delete', args=[task.pk]))
 
     def test_another_user_cannot_view_or_edit_task(self):
-        task = Task.objects.create(owner=self.alice, title='Private task')
+        task = Task.objects.create(
+            owner=self.alice,
+            title='Private task',
+            priority=Task.Priority.HIGH,
+        )
         self.login(self.bob)
 
         response = self.client.get(reverse('task_edit', args=[task.pk]))
@@ -172,7 +275,7 @@ class TaskTests(TestCase):
 
         response = self.client.post(
             reverse('task_edit', args=[task.pk]),
-            {'title': 'Changed by Bob'},
+            {'title': 'Changed by Bob', 'priority': Task.Priority.LOW},
         )
         self.assertEqual(response.status_code, 404)
         self.assertNotIn(b'Private task', response.content)
@@ -180,6 +283,7 @@ class TaskTests(TestCase):
         task.refresh_from_db()
         self.assertEqual(task.title, 'Private task')
         self.assertEqual(task.owner, self.alice)
+        self.assertEqual(task.priority, Task.Priority.HIGH)
 
     def test_owner_can_delete_task_after_confirmation(self):
         task = Task.objects.create(owner=self.alice, title='Remove this task')
@@ -539,3 +643,37 @@ class TaskTests(TestCase):
         self.assertRedirects(response, reverse('task_list'))
         task.refresh_from_db()
         self.assertTrue(task.is_completed)
+
+
+class TaskPriorityMigrationTests(TransactionTestCase):
+    def test_existing_tasks_are_backfilled_to_medium(self):
+        migration_from = [('tasks', '0002_task_is_completed')]
+        migration_to = [('tasks', '0003_task_priority')]
+
+        executor = MigrationExecutor(connection)
+        executor.migrate(migration_from)
+        self.addCleanup(self.restore_latest_migrations)
+
+        old_apps = executor.loader.project_state(migration_from).apps
+        User = old_apps.get_model('accounts', 'User')
+        TaskModel = old_apps.get_model('tasks', 'Task')
+        owner = User.objects.create(
+            username='legacy-priority-owner',
+            password='unused',
+            role='student',
+        )
+        task = TaskModel.objects.create(owner_id=owner.pk, title='Legacy task')
+
+        executor = MigrationExecutor(connection)
+        executor.migrate(migration_to)
+        new_apps = executor.loader.project_state(migration_to).apps
+        MigratedTask = new_apps.get_model('tasks', 'Task')
+
+        self.assertEqual(
+            MigratedTask.objects.get(pk=task.pk).priority,
+            'medium',
+        )
+
+    def restore_latest_migrations(self):
+        executor = MigrationExecutor(connection)
+        executor.migrate(executor.loader.graph.leaf_nodes())

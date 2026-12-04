@@ -2,11 +2,11 @@
 
 ## Scope and estimation
 
-This backlog covers the confirmed MVP, ordered by rank. High/Medium priorities and Fibonacci story-point estimates are provisional until approved by the project owner; the estimates are not commitments.
+This backlog covers the confirmed MVP, ordered by rank. Story priorities (High/Medium) and Fibonacci story-point estimates are provisional until approved by the project owner; the estimates are not commitments.
 
 Shared MVP constraints: local Python web application; English interface; responsive on desktop, tablet, and mobile; SQLite persistence; saved records are loaded automatically after restarting the application. AI features, external deadline notifications, and lecturer-specific workflows are out of scope.
 
-Implementation is underway. NT-01 is partially complete; NT-02 and NT-03 are complete; NT-05 is partially complete (NT-05a done, NT-05b remains). NT-04 and NT-06 are not done.
+Implementation is underway. NT-01 is partially complete; NT-02, NT-03, and NT-04 are complete; NT-05 is partially complete (NT-05a done, NT-05b remains); NT-06 is not done.
 
 ## Course-assignment minimum and core development stories
 
@@ -17,7 +17,7 @@ The account registration/login slice, NT-02a, NT-03, and NT-05a are complete cor
 3. **NT-03 — Complete and review tasks (complete):** mark a task complete and keep that status saved.
 4. **NT-05a — Create and view study notes (complete):** add notes, display all of the signed-in user's saved notes, persist them in SQLite, and load them automatically at application start or restart.
 
-These stories cover adding, listing, editing, and deleting tasks; marking tasks done; adding and listing notes; database persistence; and automatically showing saved entries after a restart. Search, filtering, priority, and note editing/deletion remain separate follow-up work.
+These stories cover adding, listing, editing, and deleting tasks; marking tasks done; adding and listing notes; database persistence; and automatically showing saved entries after a restart. Task search/filtering and priority are complete; note search/filtering and note editing/deletion remain separate follow-up work.
 
 ## Ranked stories
 
@@ -67,10 +67,10 @@ These stories cover adding, listing, editing, and deleting tasks; marking tasks 
 - **User story:** As a student, I want to find and order tasks so I can focus on upcoming work.
 - **Acceptance criteria:**
   1. Active tasks are ordered by nearest due date first by default.
-  2. A user can set a manual priority on a task.
+  2. A user can set a manual priority of Low, Medium, or High; a task defaults to Medium when no priority is selected.
   3. A user can search tasks by title and organize them by course and completion status.
-  4. The available manual-priority choices remain pending project-owner approval and must be agreed before implementation.
-- **Status:** NT-04a complete — title search, course/status filtering, owner privacy, and pending due-date ordering are implemented and verified. NT-04b remains pending.
+  4. Priority changes are limited to the task's owner and remain saved after reload and application restart.
+- **Status:** Complete — NT-04a search/filter/order and NT-04b owner-scoped priority assignment are implemented and verified.
 
 ### Rank 5 — NT-05: Manage study notes
 
