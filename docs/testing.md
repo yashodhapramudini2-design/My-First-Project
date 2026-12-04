@@ -102,6 +102,9 @@ Run these end-to-end checks in the browser against the local app before submissi
 - A task written to a temporary SQLite database remained visible after restarting the Django server and reloading the authenticated task list.
 - Task form and list pages were checked at 1440px, 768px, and 375px; the document width matched each viewport, with no horizontal overflow.
 - Broader account/note UI, edit/delete, and completion checks have not been run for this slice. Those results remain `Not run` or are covered by a later story.
+- NT-05a note implementation passed Django system checks, migration checks, migration application, and 24 focused account/task/note tests.
+- Note tests cover required title/content, optional course and tags, trimmed tag parsing, reusable owner-scoped tags, owner-isolated lists, anonymous redirects, CSRF enforcement, submitted-owner rejection, and persisted visibility across fresh requests.
+- A note and its tags remained visible in the owner's list after a second Django process reopened the same temporary SQLite database.
 
 ## Open test decisions
 

@@ -28,4 +28,5 @@ urlpatterns = [
     path('account/', account, name='account'),
     path('accounts/', include('accounts.urls')),
     path('tasks/', include('tasks.urls')),
+    path('notes/', include('notes.urls')),
 ]

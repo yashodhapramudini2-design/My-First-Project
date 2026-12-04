@@ -6,15 +6,15 @@ This backlog covers the confirmed MVP, ordered by rank. High/Medium priorities a
 
 Shared MVP constraints: local Python web application; English interface; responsive on desktop, tablet, and mobile; SQLite persistence; saved records are loaded automatically after restarting the application. AI features, external deadline notifications, and lecturer-specific workflows are out of scope.
 
-Implementation is underway. NT-01 is partially complete, and NT-02 is partially complete: NT-02a is done while NT-02b remains. Other parent stories are not done.
+Implementation is underway. NT-01 is partially complete; NT-02 is partially complete (NT-02a done, NT-02b remains); NT-03 is complete; and NT-05 is partially complete (NT-05a done, NT-05b remains). NT-04 and NT-06 are not done.
 
 ## Course-assignment minimum and core development stories
 
-The account registration/login slice is implemented. NT-02a is complete; NT-03 and NT-05a remain as core work needed for the university assignment:
+The account registration/login slice, NT-02a, NT-03, and NT-05a are complete core work for the university assignment:
 
 1. **NT-02a — Create and view assignments and daily tasks (complete):** add tasks, display all of the signed-in user's saved tasks, persist them in SQLite, and load them automatically at application start or restart.
-2. **NT-03 — Complete and review tasks:** mark a task complete and keep that status saved.
-3. **NT-05a — Create and view study notes:** add notes, display all of the signed-in user's saved notes, persist them in SQLite, and load them automatically at application start or restart.
+2. **NT-03 — Complete and review tasks (complete):** mark a task complete and keep that status saved.
+3. **NT-05a — Create and view study notes (complete):** add notes, display all of the signed-in user's saved notes, persist them in SQLite, and load them automatically at application start or restart.
 
 These stories cover adding entries, listing them, marking tasks done, database persistence, and automatically showing saved entries after a restart. Search, filtering, priority, editing, and deletion remain separate follow-up work.
 
@@ -82,7 +82,7 @@ These stories cover adding entries, listing them, marking tasks done, database p
   2. Each note has a title and content, and can include a course and tags.
   3. Notes belong to the signed-in user's account.
   4. All of the signed-in user's saved notes are stored in SQLite and loaded automatically into the notes list when the application starts or restarts.
-- **Status:** Not done — implementation has not started.
+- **Status:** Partially done — NT-05a create/view notes is complete; NT-05b edit/delete remains separate work.
 
 ### Rank 6 — NT-06: Find study notes
 

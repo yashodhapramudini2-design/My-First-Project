@@ -178,9 +178,11 @@ Conceptual data ownership:
 erDiagram
     USER ||--o{ TASK : owns
     USER ||--o{ NOTE : owns
+    USER ||--o{ TAG : owns
+    NOTE }o--o{ TAG : uses
 ```
 
-The precise representation of note tags and account roles is left to their owning stories; the architecture requires owner isolation but does not prescribe lower-level fields. Django's built-in static-file handling is sufficient during local development.
+NT-05a adopts reusable, owner-scoped tags. Tags have an owner foreign key and an owner-name uniqueness constraint; notes use a many-to-many relation and each tag record belongs only to the account that created it. Django's built-in static-file handling is sufficient during local development.
 
 ## Capability map
 

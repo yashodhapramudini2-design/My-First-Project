@@ -6,15 +6,15 @@ These small stories refine the six ranked items in [backlog.md](./backlog.md), u
 
 The project owner has selected Django 5.2.20 and SQLite for implementation. The stories describe user outcomes and do not add a separate frontend or service architecture.
 
-The story-level estimates preserve the backlog's proposed total of 26 Fibonacci points. Every High/Medium priority and story-point estimate is provisional pending project-owner approval. NT-01a, NT-01b, and NT-02a are implemented; the remaining stories are planned. English text and responsive behavior apply on desktop, tablet, and mobile. AI features, external reminders, and lecturer-specific workflows remain out of scope.
+The story-level estimates preserve the backlog's proposed total of 26 Fibonacci points. Every High/Medium priority and story-point estimate is provisional pending project-owner approval. NT-01a, NT-01b, NT-02a, NT-03, and NT-05a are implemented; the remaining stories are planned. English text and responsive behavior apply on desktop, tablet, and mobile. AI features, external reminders, and lecturer-specific workflows remain out of scope.
 
 ### Core development stories after account registration/login
 
-The registration/login slice is implemented, as is NT-02a. These stories deliver the university assignment's core Notes & Todos requirements, before optional search, filtering, and priority work:
+The registration/login slice, NT-02a, NT-03, and NT-05a are implemented. These stories deliver the university assignment's core Notes & Todos requirements, before optional search, filtering, and priority work:
 
 1. **NT-02a (complete):** add tasks and display all saved tasks from SQLite automatically, including after an application restart.
-2. **NT-03:** mark tasks complete and retain their completion state.
-3. **NT-05a:** add notes and display all saved notes from SQLite automatically, including after an application restart.
+2. **NT-03 (complete):** mark tasks complete and retain their completion state.
+3. **NT-05a (complete):** add notes and display all saved notes from SQLite automatically, including after an application restart.
 
 Together these stories cover adding tasks and notes, displaying saved entries, completing tasks, SQLite persistence, and automatic reload after restart.
 
@@ -123,7 +123,7 @@ Together these stories cover adding tasks and notes, displaying saved entries, c
 - **Source:** NT-05 — Manage study notes.
 - **User story:** As a student or lecturer, I want to create and browse notes organized by course and tags so I can keep academic material together.
 - **Acceptance criteria:**
-  1. Given a signed-in user, they can create a note with a title and content, with an optional course and one or more tags; the note is stored in SQLite.
+  1. Given a signed-in user, they can create a note with a title and content, with an optional course and optional tags; the note is stored in SQLite.
   2. The note appears in its owner's notes list alongside all other saved notes belonging to that user.
   3. Given two accounts with different notes, each account sees only its own notes.
   4. Given saved notes, when the application starts or restarts, then all of the signed-in user's notes are loaded from SQLite and displayed automatically.
@@ -131,6 +131,7 @@ Together these stories cover adding tasks and notes, displaying saved entries, c
 - **Estimated story points:** 3 (provisional; pending project-owner approval)
 - **Dependencies:** NT-01b — Sign in to a protected workspace.
 - **Owner:** Individual developer.
+- **Status:** Complete — owner-scoped notes and reusable owner-scoped tags are implemented and covered by focused Django tests.
 
 ### NT-05b — Edit and delete personal notes
 
@@ -163,7 +164,7 @@ Together these stories cover adding tasks and notes, displaying saved entries, c
 
 - **Task priority choices:** Pending project-owner approval; choose the available values before starting NT-04b.
 - **Account role representation:** Pending project-owner approval; if Django is adopted, choose a custom user model or separate role profile before the first migration.
-- **Note tags:** Pending project-owner approval; decide the storage model before implementing tag filtering.
+- **Note tags:** Approved — optional tags use reusable owner-scoped records related to notes.
 - **Optional due times:** Pending project-owner approval; confirm time-zone and same-day ordering behavior before implementing time-based comparisons in NT-04a.
 - **Role display location:** Pending project-owner approval; choose where the signed-in user's saved Student/Lecturer role appears in the account view.
 - **Architecture adoption:** Pending project-owner approval; record the framework, database, and frontend choices in [decisions.md](./decisions.md) before implementation.
