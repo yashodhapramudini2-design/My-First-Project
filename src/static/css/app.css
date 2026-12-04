@@ -32,10 +32,12 @@ body { margin: 0; }
 .field textarea { min-height: 7rem; resize: vertical; }
 button { min-height: 2.75rem; padding: 0.55rem 1rem; border: 0; border-radius: 0.35rem; background: #245ea8; color: #ffffff; cursor: pointer; }
 .button-link { display: inline-block; min-height: 2.75rem; padding: 0.65rem 1rem; border-radius: 0.35rem; background: #245ea8; color: #ffffff; text-decoration: none; }
+.button-link-danger, .button-danger { background: #9f1d20; }
 .task-list { list-style: none; padding: 0; margin: 1.25rem 0 0; }
 .task-item { border-top: 1px solid #dfe3ea; padding: 1rem 0; overflow-wrap: anywhere; }
 .task-item:first-child { border-top: 0; }
 .task-item h3 { margin: 0 0 0.35rem; font-size: 1.1rem; }
+.task-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
 .task-meta { color: #5a6475; margin: 0.25rem 0; }
 .task-description { white-space: pre-wrap; margin: 0.75rem 0 0; }
 .note-list { list-style: none; padding: 0; margin: 1.25rem 0 0; }

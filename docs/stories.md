@@ -10,11 +10,12 @@ The story-level estimates preserve the backlog's proposed total of 26 Fibonacci 
 
 ### Core development stories after account registration/login
 
-The registration/login slice, NT-02a, NT-03, and NT-05a are implemented. These stories deliver the university assignment's core Notes & Todos requirements, before optional search, filtering, and priority work:
+The registration/login slice, NT-02a, NT-02b, NT-03, and NT-05a are implemented. These stories deliver the university assignment's core Notes & Todos requirements, before optional search, filtering, and priority work:
 
 1. **NT-02a (complete):** add tasks and display all saved tasks from SQLite automatically, including after an application restart.
-2. **NT-03 (complete):** mark tasks complete and retain their completion state.
-3. **NT-05a (complete):** add notes and display all saved notes from SQLite automatically, including after an application restart.
+2. **NT-02b (complete):** edit and delete personal tasks while preserving account privacy.
+3. **NT-03 (complete):** mark tasks complete and retain their completion state.
+4. **NT-05a (complete):** add notes and display all saved notes from SQLite automatically, including after an application restart.
 
 Together these stories cover adding tasks and notes, displaying saved entries, completing tasks, SQLite persistence, and automatic reload after restart.
 
@@ -75,6 +76,7 @@ Together these stories cover adding tasks and notes, displaying saved entries, c
 - **Estimated story points:** 2 (provisional; pending project-owner approval)
 - **Dependencies:** NT-02a — Create and view assignments and daily tasks.
 - **Owner:** Individual developer.
+- **Status:** Complete — owner-scoped edit and confirmed delete flows are implemented and covered by focused tests.
 
 ### NT-03 — Complete and review tasks
 

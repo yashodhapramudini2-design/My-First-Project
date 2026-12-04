@@ -4,7 +4,7 @@
 
 This plan turns the confirmed MVP in [backlog.md](./backlog.md) and the ten stories in [stories.md](./stories.md) into checks the individual developer can run while building and before submission. It follows the proposed structure in [architecture.md](./architecture.md).
 
-**Status:** Implementation is in progress. Automated account and NT-02a tests have run; task create/list pages have also been checked in a browser. Broader account and notes browser checks remain. Known bugs are not assessed yet. The project uses Django 5.2.20 and SQLite; update these examples if the stack changes.
+**Status:** Implementation is in progress. Automated account, task, and notes tests have run; task create/list pages have also been checked in a browser. NT-02b edit/delete behavior has automated coverage and SQLite process-restart verification. Broader account and notes browser checks remain. Known bugs are not assessed yet. The project uses Django 5.2.20 and SQLite; update these examples if the stack changes.
 
 ## Test approach
 
@@ -82,7 +82,7 @@ Run these end-to-end checks in the browser against the local app before submissi
 |---|---|---|---|---|
 | AT-01 | NT-01a — Register an account and choose a role; NT-01b — Sign in to a protected workspace | Register a Student account and a Lecturer account. For each, record the selected role, sign in, open the account view at the location selected by the project owner, and confirm the displayed role. Reload, sign out, sign in again, and check the display again. While signed out, try to open a private page. | Each account saves and displays its correct role after reload and a new sign-in; both roles use the same MVP workflows; the signed-out request asks the visitor to sign in. | Not run |
 | AT-02 | NT-02a — Create and view assignments and daily tasks | As a signed-in user, add “Essay” with a course and due date, then add “Review flashcards” without course or due details. Open the task list. | Both tasks appear in one list with the entered details; the daily task is accepted without course or deadline details. | Automated and browser checks passed on temporary data |
-| AT-03 | NT-02b — Edit and delete personal tasks | Edit the “Essay” title or due date, then delete “Review flashcards.” Reload the list. | The edited values appear; the deleted task is absent. | Not run |
+| AT-03 | NT-02b — Edit and delete personal tasks | Edit the “Essay” title or due date, then delete “Review flashcards.” Reload the list. | The edited values appear; the deleted task is absent. | Automated tests and SQLite process-restart verification passed |
 | AT-04 | NT-03 — Complete and review tasks | Mark “Essay” complete and open the Pending and Completed sections. | “Essay” leaves Pending and appears in Completed. | Automated Django checks and SQLite restart verification passed |
 | AT-05 | NT-04a — Search, filter, and order tasks | At test time, create tasks with date-only due dates two and seven days from today, plus one with no due date. Search by title, filter by course and status, then view the active list. | Search and filters return matching tasks. The task due in two days appears before the one due in seven days; the task without a date remains available. | Not run |
 | AT-06 | NT-04b — Set and change task priority | After the project owner approves priority choices, set a task's priority, change it, reload the page, and restart the app. | The chosen value is visible and the latest value remains saved. | Blocked until priority choices are approved |
@@ -97,6 +97,9 @@ Run these end-to-end checks in the browser against the local app before submissi
 - NT-03 completion implementation passed Django system checks, migration checks, migration application, and 17 focused account/task tests.
 - Completion tests cover default pending state, mixed pending/completed lists, owner transition, persisted status across fresh requests, CSRF enforcement, cross-account isolation, anonymous access, and rejection of GET.
 - A completed task created and marked complete through one Django process remained visible in Completed when a second process opened the same temporary SQLite database.
+- NT-02b system checks, migration consistency, 22 task tests, and all 35 account/task/note tests passed.
+- NT-02b tests cover owner-scoped edits and deletes, invalid edits, protected owner/completion fields, confirmation without deletion on GET, CSRF enforcement, unsupported methods, anonymous redirects, cross-account 404 responses, and unknown task IDs.
+- An edited task remained saved and a deleted task remained absent when a fresh Django process reopened the same temporary SQLite database; temporary data was removed afterward.
 - Django system check, migration consistency check, migration application, and all 11 account/task tests passed.
 - `tests/test_tasks.py` covers required and optional task fields, owner assignment, owner-isolated task lists, and anonymous redirects.
 - A task written to a temporary SQLite database remained visible after restarting the Django server and reloading the authenticated task list.
